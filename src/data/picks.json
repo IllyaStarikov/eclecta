@@ -96,6 +96,63 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 618631,
+    "story_id": "s_68732e7d16fcedc0",
+    "title": "Qpack amplification attacks against HTTP/3 servers",
+    "relevance": 7,
+    "score": 4.227,
+    "why": "If you run Caddy, Traefik, cloudflared, Bun, or mitmproxy over HTTP/3, one unauthenticated QUIC connection can OOM or pin a default-configured server, and Bun 1.4.3 and h3 (hyperium) are still unpatched.",
+    "notes": [
+      "Root cause: implementations limit the compressed QPACK frame (quic-go caps HEADERS at 1 MiB) but never enforce a decoded-size budget; others omit RFC 9114's mandated 32-byte per-field overhead or advertise MAX_FIELD_SECTION_SIZE without checking it during decode.",
+      "Two attack variants: unique short header names pack ~160,000 fields into a 1,000,000-byte frame; the dynamic-table variant inserts one ~4 KiB entry and references it with 1-byte indices, each reference forcing a full copy for a 4064:1 ratio.",
+      "Reported wire-to-memory ratios (author's measurements): quic-go ~15x, quiche ~20x, aioquic/mitmproxy ~20-30x, lsquic ~600-1800x, Bun ~4000x. Bun also has an unsigned-int capacity-doubling overflow that loops forever, turning OOM into a permanent 100% CPU DoS from ~516 KiB of wire.",
+      "Patched: quic-go 0.57.0 (CVE-2025-64702), quiche 0.29.3 (CVE-2026-12523), lsquic 4.9.0 (no CVE), Wireshark 4.6.2/4.4.12 (CVE-2025-13945). Unpatched: Bun 1.4.3, h3 (hyperium, maintainer closed as alpha), aioquic/mitmproxy.",
+      "Not affected: Google quiche (60K cap enforced during decode, stream RESET), IIS/http.sys (incremental enforcement, 4K table), ngtcp2/nghttp3 (dynamic table default 0; its max_field_section_size is signaling-only, so the application must enforce it).",
+      "Mitigations for unpatched stacks: don't expose Bun HTTP/3, pass --set http3=false to mitmproxy, set a small max_field_section_size on the h3 crate. PoC and JA4Scan-QUIC fingerprints for locating vulnerable servers are published."
+    ],
+    "summary": "Sébastien Féry (FoxIO) found a shared class of QPACK header-decompression amplification vulnerability across HTTP/3 stacks: a server limits the compressed HEADERS frame but fails to bound the decoded header set, so a small frame expands into hundreds of thousands of in-memory header objects. Seven of ten tested implementations were vulnerable, with self-reported wire-to-memory ratios from ~15x (quic-go) to ~4000x (Bun); a dynamic-table trick referencing one ~4 KiB entry via 1-byte indices reaches 4064:1 and lets ~10 MiB over 50 connections pin lsquic at a 5 GiB cap. Reported mechanisms include checking compressed rather than decoded size, omitting RFC 9114's 32-byte per-field overhead (quiche fits ~33x more headers than intended), and advertising MAX_FIELD_SECTION_SIZE without enforcing it (aioquic). quic-go 0.57.0, quiche 0.29.3, lsquic 4.9.0, and Wireshark 4.6.2/4.4.12 are patched; Bun 1.4.3, the h3 hyperium crate, and aioquic/mitmproxy remain unpatched as of October 20, 2026. The article argues the open question is ownership of the limit: QUIC counts bytes, the QPACK decoder may or may not enforce a budget, and the application retains the objects, so the enforcement must happen before oversized headers are retained. A proof-of-concept and JA4Scan-QUIC fingerprints for finding affected servers are provided.",
+    "channels": [
+      "security",
+      "devtools"
+    ],
+    "category": "software",
+    "subcategories": [
+      "web"
+    ],
+    "state": "confident",
+    "novelty": "QPACK decode-size amplification found across 7 of 10 HTTP/3 stacks",
+    "audience": "backend/infra engineers running HTTP/3 servers (Caddy, Traefik, Bun, mitmproxy)",
+    "source_url": "https://foxio.io/blog/header-accordions-qpack-amplification-attacks-against-http-3-servers",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://news.ycombinator.com/item?id=50188612",
+        "points": 12,
+        "comments": 1,
+        "name": "Hacker News"
+      },
+      {
+        "url": "https://foxio.io/blog/header-accordions-qpack-amplification-attacks-against-http-3-servers",
+        "points": null,
+        "comments": null,
+        "name": "Hacker News"
+      },
+      {
+        "url": "https://foxio.io/blog/header-accordions-qpack-amplification-attacks-against-http-3-servers",
+        "points": null,
+        "comments": null,
+        "name": "Tildes"
+      }
+    ],
+    "sources_count": 3,
+    "first_seen": "2026-10-21T22:32:45+00:00",
+    "published_at": "2026-11-29T05:34:15.795676+00:00",
+    "curated_at": "2026-11-29T05:34:15.795676+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 663903,
     "story_id": "s_d99ee9a0df321d41",
     "title": "When the Kubernetes API went silent: A three-layer networking mystery",
@@ -320,6 +377,55 @@
     "first_seen": "2026-10-14T11:00:00+00:00",
     "published_at": "2026-11-23T10:31:39.894510+00:00",
     "curated_at": "2026-11-23T10:31:39.894510+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 721359,
+    "story_id": "s_e760cd22ee175682",
+    "title": "Playing with the STM32MP2",
+    "relevance": 6,
+    "score": 4.211,
+    "why": "If you pair MCUs with FPGAs, this shows you can drop the STM32H7's 30+ pin FMC bus for a 2-differential-pair PCIe link on an MP2 running bare-metal in on-die SRAM, no Linux or DDR required.",
+    "notes": [
+      "The author runs the STM32MP2 as a 'big MCU': firmware lives entirely in on-die SRAM (808 kB vs 564 kB on the H735), built with upstream aarch64/arm gcc and binutils, no vendor SDK/HAL, no u-boot, no TrustZone, running a simple event loop in EL3; external DDR (Synopsys DDR3L/DDR4/LPDDR4 controller) is deliberately unused to keep the PCB at MCU-level complexity.",
+      "Cores: dual Cortex-A35 at 1.5 GHz plus M33 (400 MHz) and M0+ (200 MHz) auxiliaries. Claimed ~6x the clock cycles of an H735 M7 at 500 MHz but lower IPC (A35 1.7 vs M7 2.14 DMIPS/MHz), so roughly 4x on typical workloads; no ITCM/DTCM and the MMU replaces the Cortex-M MPU the author prefers. Boots in M33-TD mode (M33 gets full TrustZone first), with A35 FSBL loaded from SPI NOR flash at offset 0x0008_0000.",
+      "The draw is a 5 Gbps SERDES with PIPE interface that a register bit muxes between PCIe gen1/2 x1 and USB3, letting an FPGA be memory-mapped over two differential pairs instead of the FMC's 30+ scattered pins; familiar STM32 peripherals (AES-GCM, TRNG) kept existing drivers usable.",
+      "PCIe link trained to L0 then flapped into Recovery.RcvrLock repeatedly. Scope debug (ngscopeclient PCIe decode) showed the TX eye closed at a uniform 1e-4 BER and TIE railing at +/-200 ps with the CDR slewing 30+ MHz off rate: the COMBOPHY SERDES PLL was intermittently losing lock when clocked from the internal RCC path (ck_ker_usb3pciephy 25 MHz, COMBOPHYCR1=0xc8, TSMC PLLTS16FFCLAFRAC2 fractional-N PLL). Switching to the board's dedicated 100 MHz external reference (COMBOPHYCR1=0x33, x25 to the same 2500 MHz VCO) fixed it, and the link trained cleanly to gen1 x1.",
+      "Author reports finding a separate silicon bug with security impact during the project and withheld it until ST issued an advisory; a work blog on that bug is promised but no details are given here. The PCIe IP is largely undocumented publicly; enumeration steps were reconstructed from u-boot and Linux kernel code, with devices mapped into AXI space 0x1000_0000-0x1fff_ffff.",
+      "Bare-metal gotchas noted: FSBL-M code goes in RETRAM boot alias 0x0e08_0000 with stack/globals on the D-side alias 0x3008_0000 (physical addresses must not collide); the A35 start sequence requires a specific SEV/reset/HOLD_BOOT handshake across PWR/EXTI1/RCC; and memcpy cannot be called before the MMU is on because newlib's aarch64 memcpy does unaligned ldp that faults on device memory."
+    ],
+    "summary": "An embedded engineer documents bringing up the STM32MP2 applications-processor SoC as if it were a very fast microcontroller: firmware built with upstream gcc/binutils, running bare-metal in EL3 out of on-die SRAM, with no Linux, u-boot, TrustZone, or external DDR. The motivation is to replace the STM32H7's pin-hungry FMC parallel bus (30+ scattered pins) for FPGA pairing with the MP2's 5 Gbps COMBOPHY SERDES, which a register bit muxes between PCIe gen1/2 x1 and USB3, needing only two differential pairs. The post walks through M33 and dual Cortex-A35 (1.5 GHz) bringup, including clock/PLL/cache/MMU setup and the exact register handshake to start the A35, and compares the MP2 (808 kB SRAM, no flash, no TCM) against the author's usual H735. PCIe link training initially flapped; scope analysis traced it to the COMBOPHY SERDES PLL intermittently losing lock on the internal RCC reference clock, fixed by switching to the dev board's dedicated 100 MHz external reference. Enumeration details were reverse-engineered from u-boot and kernel code because ST's PCIe IP is largely undocumented publicly. The author also mentions finding an unrelated silicon security bug during the work, disclosed only after ST issued an advisory, with details deferred to a future post.",
+    "channels": [
+      "hardware",
+      "security"
+    ],
+    "category": "security",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "bare-metal bringup of STM32MP2 SoC as a bare MCU, no Linux/u-boot",
+    "audience": "embedded/FPGA hardware engineers working with STM32 and PCIe-to-FPGA designs",
+    "source_url": "https://serd.es/2026/11/08/playing-with-stm32mp2.html",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://news.ycombinator.com/item?id=50416014",
+        "points": 53,
+        "comments": 32,
+        "name": "Hacker News"
+      },
+      {
+        "url": "https://serd.es/2026/11/08/playing-with-stm32mp2.html",
+        "points": null,
+        "comments": null,
+        "name": "Hacker News"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-08T19:04:07+00:00",
+    "published_at": "2026-11-29T06:22:17.270720+00:00",
+    "curated_at": "2026-11-29T06:22:17.270720+00:00",
     "model": "claude-opus-4-8"
   },
   {
