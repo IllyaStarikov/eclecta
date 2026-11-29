@@ -382,6 +382,103 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 645687,
+    "story_id": "s_a34417ba4e8e8a18",
+    "title": "BenchMIRT: What are LLM benchmarks actually measuring?",
+    "relevance": 6,
+    "score": 4.184,
+    "why": "If you grade models on BBQ or WMDP as \"safety,\" this analysis argues you may be measuring reasoning instead, and shows you can keep ~10% of a benchmark's questions and recover nearly the same ranking of models.",
+    "notes": [
+      "Trained on results from 100 open-weight LLMs across 16 benchmarks and 34K+ questions: 6 reasoning (MMLU-Pro, GPQA, MATH, BBH) and 10 from AI2's Olmo 3 safety suite (HarmBench, StrongReject, WildJailbreak, BBQ, WMDP, XSTest). Extends AI2's single-dimensional IRT (Fluid Benchmarking) to multidimensional IRT.",
+      "Without being told benchmark labels, BenchMIRT recovered two dominant latent dimensions, safety and general reasoning, and the same two reappeared across repeated from-scratch runs.",
+      "Reattributions: BBQ (grouped with safety) correlates more with reasoning; WMDP correlates more with reasoning, and higher reasoning predicts lower WMDP scores because refusing dangerous knowledge is the desired answer. Within HarmBench, standard and contextual harm prompts align with safety while copyright-lyric requests align with reasoning.",
+      "Pruning claim: keeping 10% of questions (selected for discrimination while preserving easy/hard mix) generally preserved the full-set picture of model strength; 50% often matched even more closely. Correlations reported across the 100 LLMs on a -1 to 1 scale, asterisks at p<0.01.",
+      "Held-out prediction: BenchMIRT predicted whether a model would answer an unseen question correctly 79% of the time vs 70% for assuming per-question accuracy equals overall benchmark accuracy. For ranking models on randomly held-out items, though, plain average score beats BenchMIRT slightly.",
+      "Stated limits: all models predate March 2025, so no coverage of newer generations; discovered dimensions depend on the chosen benchmark set; authors note the same question-level estimates could be used to strip out a benchmark's most informative safety questions."
+    ],
+    "summary": "BenchMIRT, from AI2, applies multidimensional Item Response Theory to audit LLM benchmarks at the individual-question level, estimating each model's latent abilities and each question's difficulty and discriminating power. Trained on 100 open-weight LLMs across 16 benchmarks and 34K+ questions (6 reasoning, 10 from the Olmo 3 safety suite) without category labels, it reproducibly recovered two dominant dimensions, safety and general reasoning. It largely confirmed intended benchmark focus but reattributed several: BBQ and WMDP track reasoning more than safety (with higher reasoning predicting lower WMDP scores since refusal is correct), and HarmBench mixes safety-aligned harm prompts with reasoning-aligned copyright requests. Using its discrimination estimates, keeping only 10% of questions generally preserved the full benchmark's ranking of capability, and it predicted held-out question correctness 79% of the time versus a 70% baseline. The authors note limits: all models predate March 2025, discovered dimensions depend on the benchmark set chosen, plain average score slightly outperforms it for ranking on random held-out items, and the same question-level estimates could be misused to remove a benchmark's most informative safety questions.",
+    "channels": [
+      "ai",
+      "ml-research"
+    ],
+    "category": "ai",
+    "subcategories": [
+      "evals"
+    ],
+    "state": "confident",
+    "novelty": "multidimensional IRT disentangles safety vs reasoning signal in benchmarks",
+    "audience": "ML researchers and practitioners designing or interpreting LLM evals",
+    "source_url": "https://huggingface.co/blog/allenai/benchmirt",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://huggingface.co/blog/allenai/benchmirt",
+        "points": null,
+        "comments": null,
+        "name": "Hugging Face Blog"
+      },
+      {
+        "url": "https://allenai.org/blog/benchmirt",
+        "points": null,
+        "comments": null,
+        "name": "AI2 (Allen Institute) Blog"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-09-01T21:39:07+00:00",
+    "published_at": "2026-11-29T10:52:51.876112+00:00",
+    "curated_at": "2026-11-29T10:52:51.876112+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 619087,
+    "story_id": "s_8873d4fefa47f188",
+    "title": "Cache Engineering for Agents",
+    "relevance": 6,
+    "score": 4.19,
+    "why": "For long-running LLM agents where KV-cache I/O dominates cost, this proposes dropping and re-positioning cached tokens in place instead of summarizing and re-prefilling, with self-reported cuts of 27.7% in average cost and 1.5x faster P95 latency.",
+    "notes": [
+      "Two new agent-controlled operations: drop excludes selected KV cache from future attention, and repos adjusts the position encodings of retained keys, both without modifying the trajectory prefix or re-prefilling retained context.",
+      "The paper names the serving obstacle 'history dependence': identical token sequences can produce different cache states under different operation sequences, so prefix matching alone is not sufficient for correct cache reuse.",
+      "The AKV serving engine is co-designed to expose a stateless interface compatible with existing serving APIs while internally managing stateful cache reuse, eviction, and restoration.",
+      "Self-reported results: a tool-response rolling-drop policy improves average benchmark scores by 1.7 points and cuts average cost 27.7% versus conventional threshold-triggered summarization; AKV adds up to 1.2x output throughput and 1.5x P95 latency speedup.",
+      "Recursive self-improvement of cache policies is reported to cut cost a further 7.1% over expert-designed policies; benchmark names, model sizes, and workload details are not stated in the abstract.",
+      "Framed against context engineering, which trims or summarizes history: the authors argue that editing the prefix invalidates downstream cached states and forces costly re-prefilling, and that trimming too aggressively hurts task accuracy. Code is released."
+    ],
+    "summary": "Cache Engineering for Agents proposes letting LLM agents directly control their active key-value cache rather than editing trajectory history, which the authors argue invalidates cached states and triggers re-prefilling. It introduces two formalized operations, drop (excluding selected cache from future attention) and repos (adjusting position encodings of retained keys), and identifies 'history dependence'—identical token sequences yielding different cache states under different operation sequences—as a serving challenge that breaks simple prefix matching. The co-designed AKV serving engine presents a stateless API compatible with existing serving interfaces while internally handling cache reuse, eviction, and restoration. Reported experiments show a tool-response rolling-drop policy improving average benchmark scores by 1.7 points and reducing average cost 27.7% against threshold-triggered summarization, with AKV adding up to 1.2x output throughput and 1.5x P95 latency speedup, and recursive self-improvement of policies cutting cost 7.1% further than expert design. All figures are self-reported; the abstract does not specify benchmarks, models, or methodology, and code is linked.",
+    "channels": [
+      "ai",
+      "ml-research",
+      "devtools"
+    ],
+    "category": "ai",
+    "subcategories": [
+      "agents"
+    ],
+    "state": "confident",
+    "novelty": "agents directly manipulate KV cache (drop/repos) without re-prefilling",
+    "audience": "engineers building/serving long-running LLM agent infrastructure",
+    "source_url": "https://arxiv.org/abs/2610.28577",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://huggingface.co/papers/2610.28577",
+        "points": 111,
+        "comments": null,
+        "name": "Hugging Face Daily Papers"
+      }
+    ],
+    "sources_count": 1,
+    "first_seen": "2026-10-19T20:00:00.000Z",
+    "published_at": "2026-11-29T10:04:10.185613+00:00",
+    "curated_at": "2026-11-29T10:04:10.185613+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 603246,
     "story_id": "s_68f35850c9ce46ea",
     "title": "Into the Unknown: Benchmarking AI agents on open scientific research problems",
