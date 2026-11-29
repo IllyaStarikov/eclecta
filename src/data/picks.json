@@ -688,6 +688,56 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 667757,
+    "story_id": "s_d59dd5aa2e67cc0a",
+    "title": "Show HN: A USB-C LTE modem that gives my computer a phone line",
+    "relevance": 6,
+    "score": 4.1,
+    "why": "An AI design tool took a one-page text spec to manufacturable Gerbers and a priced BOM for a 4-layer RF board, and the open repo lets you read every part-by-part fix a human caught before fab.",
+    "notes": [
+      "The board exposes three USB devices through an on-board hub: a Quectel EC25-EUX LTE network adapter (3G/2G fallback, European bands), AT-command serial ports (+CLIP caller ID, AT+CMGS texts, ATA answer), and a USB sound card where an RP2040 level-shifts the module's 1.8V PCM audio.",
+      "Design flow: Koppar generated schematic, routed board, live-priced BOM and Gerbers from spec.txt, then a human reviewed each part against datasheets; REVIEW.md logs findings. Files are CERN-OHL-P licensed with full KiCad 10 project, Gerbers, IPC-2581, and JLCPCB assembly BOM/placement.",
+      "Rev A errors the review caught: a 35Ohm antenna feed (spec is 49Ohm on the JLC04161H-3313 stackup) that hopped layers, a buck converter placed 60mm from its inductor, and a backwards SIM socket. Rev B reports 0 DRC errors, 0 unconnected, and is described as 'Being ordered.'",
+      "Not yet physically validated: bring-up, AT commands, sound-card firmware, and the first call/text are listed as next steps once boards are built, so the working-hardware claim is unverified in the text.",
+      "Hard requirements: the voice-capable EUX variant (ordering code EC25EUXGR-128-SGNS; EUA North American variants are data-only, no voice), a 3A-at-5V USB-C source (5.1kOhm CC resistors make it a pure sink that browns out on a 2G burst otherwise), and user-sourced antennas, SIM with voice plan, and the LTE module itself (deselected at JLCPCB assembly). VoLTE is optional and carrier-dependent.",
+      "No BOOTSEL button: back-side pad groups cover recovery (BOOT+GND for RP2040 USB bootloader, SWD for a debug probe, USB_BOOT+1V8 for EC25 emergency download); the RP2040 drives the modem's PWRKEY (GPIO22) and RESET_N (GPIO23), so the host sees only the hub and RP2040 until firmware runs."
+    ],
+    "summary": "A Show HN project publishes the open design files for a USB-C LTE modem that gives a computer its own phone line: LTE data, SMS, and voice calls, with call audio carried over USB. The board centers on a Quectel EC25-EUX module and an RP2040, and over one USB-C cable presents a network adapter, AT-command serial ports, and a USB sound card through an on-board hub. The stated novelty is the process: the AI tool Koppar took a one-page spec.txt to a schematic, routed 4-layer board, live-priced BOM, and Gerbers, after which a human reviewed each part against datasheets and documented fixes in REVIEW.md, including a corrected 35-to-49Ohm antenna feed, a misplaced buck inductor, and a reversed SIM socket. Rev B reports 0 DRC errors and is being ordered, but bring-up, firmware, and the first real call and text are still listed as future work, so the hardware is not yet validated. The project is CERN-OHL-P licensed with full KiCad 10, Gerber, and JLCPCB assembly files, and notes requirements including the voice-capable EUX module variant, a 3A USB-C source, user-sourced antennas and SIM, and optional carrier-dependent VoLTE.",
+    "channels": [
+      "hardware",
+      "devtools",
+      "ai"
+    ],
+    "category": "ai",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "AI-designed PCB from a one-page spec reviewed against datasheets",
+    "audience": "hardware engineers and hobbyists building AI-agent-controlled telephony devices",
+    "source_url": "https://github.com/Koppar-AI/koppar-lte-modem",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://news.ycombinator.com/item?id=50317331",
+        "points": 35,
+        "comments": 29,
+        "name": "Hacker News"
+      },
+      {
+        "url": "https://github.com/Koppar-AI/koppar-lte-modem",
+        "points": null,
+        "comments": null,
+        "name": "Hacker News"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-10-31T15:56:41+00:00",
+    "published_at": "2026-11-29T18:54:43.577793+00:00",
+    "curated_at": "2026-11-29T18:54:43.577793+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 680513,
     "story_id": "s_7d135310bf885f8d",
     "title": "Nibnib: Image compression with extreme decompression speed",
@@ -3012,56 +3062,6 @@
     "first_seen": "2026-11-03T17:08:21+00:00",
     "published_at": "2026-11-23T18:16:01.269473+00:00",
     "curated_at": "2026-11-23T18:16:01.269473+00:00",
-    "model": "claude-opus-4-8"
-  },
-  {
-    "id": 597936,
-    "story_id": "s_e057c2069f11a385",
-    "title": "Flux 3 Image Klein: open weights, 5.6B parameters",
-    "relevance": 6,
-    "score": 4.452,
-    "why": "An open-weight text-to-image model that fits in 8GB of VRAM (INT8) and renders a 1MP image in about 4 seconds on an RTX 5090 puts local editing and LoRA fine-tuning on consumer hardware, free for commercial use under $5M revenue.",
-    "notes": [
-      "5.6B parameters, the smallest in BFL's comparison against Qwen-Image 2.1 (7B) and Krea 2 (12.9B); BFL's internal evals claim it ranks first in text-to-image, multi-reference (up to 10 reference images) and editing, and rates above closed models Ideogram V4.5 and FLUX.2 [pro]. These are self-reported, no methodology disclosed.",
-      "Versus FLUX.2 [klein] 9B it claims +91 Elo in text-to-image and +70 in editing with 38% fewer parameters. Generator weights: 11.2GB BF16, 5.6GB FP8; INT8 build runs on RTX GPUs with 8GB VRAM via ComfyUI or Diffusers.",
-      "Distilled + INT8: ~4s per 1MP image on RTX 5090, under 9s on RTX 4070. On datacenter NVIDIA GB300 in NVFP4, under 0.6s; serving a LoRA adds ~5% latency. Trained on GB200 NVL72.",
-      "Latency comparisons are not apples-to-apples: FLUX 3 Klein was timed server-side, rivals timed client-side including polling and network. Krea 2 used its Medium tier (Large took 31.1s).",
-      "FLUX Kommunity License: free commercial use for individuals and orgs under $5M annual revenue, plus research/non-commercial; larger orgs need self-hosted licensing or API. API pricing from $0.009 per 1K images.",
-      "Ships base (for fine-tuning) and step-distilled (low-latency) checkpoints plus FP8/INT8/NVFP4 builds; day-one support in ComfyUI, Diffusers, TensorRT-LLM, SGLang Diffusion, vLLM-Omni, and NeMo AutoModel/Ostris AI Toolkit for LoRA. Red-teamed internally and by external partner Cinder, which BFL says showed fewer vulnerabilities than other open-weight models."
-    ],
-    "summary": "Black Forest Labs released FLUX 3 Image Klein, a 5.6B-parameter open-weight model for text-to-image, image editing, and multi-reference generation (up to 10 references), with native 4K output and bounding-box placement control. BFL's internal evaluations claim it ranks first among compared open-weight models and rates above closed models Ideogram V4.5 and FLUX.2 [pro], despite being smaller than Qwen-Image 2.1 (7B) and Krea 2 (12.9B); versus FLUX.2 [klein] 9B it claims +91/+70 Elo (text-to-image/editing) with 38% fewer parameters. The model targets consumer GPUs: INT8 runs on 8GB-VRAM RTX cards, generating a 1MP image in ~4s on an RTX 5090 and under 9s on an RTX 4070, with sub-0.6s on datacenter GB300 in NVFP4. It ships base and distilled checkpoints with FP8/INT8/NVFP4 builds and day-one support across ComfyUI, Diffusers, TensorRT-LLM, SGLang Diffusion, vLLM-Omni, and LoRA tooling. Weights fall under the FLUX Kommunity License (free commercial use under $5M revenue), with API pricing from $0.009 per 1K images. Quality claims come from undisclosed internal methodology, and the latency comparison measured Klein server-side while rivals were timed client-side.",
-    "channels": [
-      "ai"
-    ],
-    "category": "ai",
-    "subcategories": [
-      "models"
-    ],
-    "state": "confident",
-    "novelty": "5.6B open-weight image model beats larger rivals on quality/latency",
-    "audience": "developers building local/on-device image generation and editing tools",
-    "source_url": "https://bfl.ai/blog/flux-3-image-klein",
-    "read_kind": "publication-free",
-    "free_link": null,
-    "paywalled": false,
-    "surfaces": [
-      {
-        "url": "https://news.ycombinator.com/item?id=50123580",
-        "points": 128,
-        "comments": 37,
-        "name": "Hacker News"
-      },
-      {
-        "url": "https://bfl.ai/blog/flux-3-image-klein",
-        "points": null,
-        "comments": null,
-        "name": "Hacker News"
-      }
-    ],
-    "sources_count": 2,
-    "first_seen": "2026-10-16T19:47:13+00:00",
-    "published_at": "2026-11-23T17:45:07.796957+00:00",
-    "curated_at": "2026-11-23T17:45:07.796957+00:00",
     "model": "claude-opus-4-8"
   }
 ]
