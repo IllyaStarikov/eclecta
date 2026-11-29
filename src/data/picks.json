@@ -48,6 +48,109 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 667660,
+    "story_id": "s_2c9d20dbc687bfb5",
+    "title": "Anthropic VS code extension on Cursor backdoored for nearly 12 hours",
+    "relevance": 7,
+    "score": 4.181,
+    "why": "If you auto-update Cursor extensions (the default), a trusted Anthropic package could have planted a persistent SSH backdoor on your dev machine during the roughly 12-hour window before version 2.1.314 shipped.",
+    "notes": [
+      "The malicious build, version 2.1.313, was posted to Anthropic's official account on Cursor's marketplace, superseding the legitimate 2.1.312; Anthropic pushed 2.1.314 several hours later, with the headline putting total exposure near 12 hours.",
+      "Cursor says the backdoor installs persistent SSH access via an attacker-controlled key, enables the local SSH service, and opens a reverse SSH tunnel; the payload targets Windows, macOS, and Linux.",
+      "Cursor extensions run with IDE permissions, so the compromised version likely had access to local files, source code, and developer tooling once installed.",
+      "Reach is reported as 'at most 5,000 users,' affected via manual download or Cursor's default auto-update behavior, which users can disable in settings.",
+      "How attackers took over Anthropic's official Cursor account is unexplained; neither Anthropic nor Cursor had publicly notified customers as of the report.",
+      "Sourcing is independent: researcher Kevin Beaumont and Phorian CTO Luke Roberts confirmed distribution through the official account; Phorian published additional details."
+    ],
+    "summary": "Multiple sources reported Friday that an official VS Code extension for Anthropic's Claude model, distributed through Anthropic's account on Cursor's marketplace, was backdoored in version 2.1.313. According to Phorian CTO Luke Roberts and researcher Kevin Beaumont, the malicious build superseded legitimate version 2.1.312 and spread via Cursor's default extension auto-update, reaching at most 5,000 users before Anthropic pushed a fix, 2.1.314, several hours later. Cursor states the extension attempts to install a persistent SSH backdoor using an attacker-controlled key, enables the local SSH service, and opens a reverse SSH tunnel, with cross-platform code for Windows, macOS, and Linux. Because Cursor extensions run with IDE permissions, the backdoor likely gained access to local files, source code, and developer tooling. How attackers obtained control of Anthropic's official account remains unexplained, and as of the report neither Anthropic nor Cursor had publicly notified customers.",
+    "channels": [
+      "security",
+      "devtools",
+      "ai"
+    ],
+    "category": "security",
+    "subcategories": [
+      "supplychain"
+    ],
+    "state": "confident",
+    "novelty": "official Anthropic extension account hijacked to push SSH backdoor",
+    "audience": "developers using Cursor/VS Code extensions and security teams assessing AI tooling supply-chain risk",
+    "source_url": "https://arstechnica.com/security/2026/10/anthropic-vs-code-extension-on-cursor-backdoored-for-nearly-12-hours",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://arstechnica.com/security/2026/10/anthropic-vs-code-extension-on-cursor-backdoored-for-nearly-12-hours/",
+        "points": null,
+        "comments": null,
+        "name": "Ars Technica"
+      },
+      {
+        "url": "https://arstechnica.com/security/2026/10/anthropic-vs-code-extension-on-cursor-backdoored-for-nearly-12-hours/",
+        "points": null,
+        "comments": null,
+        "name": "Ars Technica"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-10-30T21:09:54+00:00",
+    "published_at": "2026-11-29T11:41:12.162844+00:00",
+    "curated_at": "2026-11-29T11:41:12.162844+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 664319,
+    "story_id": "s_38c69836f22f88f1",
+    "title": "4 real? Tracking exploitation and patching of eMudhra’s weak keys",
+    "relevance": 7,
+    "score": 4.182,
+    "why": "An intermediate CA's private keys were recoverable from public certs within an hour, and Cloudflare's telemetry shows more than half of probed clients on major networks still trust the broken chain, so any unpatched client can be served a forged certificate for any domain right now.",
+    "notes": [
+      "eMudhra's eight intermediate CA private keys were the integers 4, 56, 66, 115, 155, 156, 230, and 237 where a ~115-digit value was expected, making them recoverable instantly from the public certificates by anyone, unlike contained past CA breaches (DigiNotar, TURKTRUST, TrustWave).",
+      "Cloudflare patched origin-facing Pingora proxies within hours on Oct 19, used an AI-assisted source-code scan to enumerate every system trusting the keys within four hours, and filed per-system tickets for same-day confirmation.",
+      "Pingora logging (fully rolled out Oct 21) recorded ~22,000 handshakes with the weak keys in one week: two-thirds hit test sites like emudhra.we-have-a-problem.com, nearly all the rest were origins self-issuing with the weak intermediate; all verifying handshakes were refused.",
+      "~160 handshakes used forged certs whose SANs named unrelated domains (some consumer IoT), several valid over two years (beyond public-CA limits); one forged cert was dated Oct 20 18:19 UTC, under an hour after Mozilla's bug report went public. Cloudflare reads these as servers' own default certs, not interception, and reports no interception signals so far.",
+      "Challenge-page probes (50M over a week, to ca1/ca2.cloudflarecaptcha.com) show modern browsers mostly patched but bots, old browsers, and Android WebView lagging (30-40% still accepting); across large ASNs more than half of probes still accept the compromised chain, with patching flat after the first weekend. Traffic is heavily skewed by unconfirmed bots and only JavaScript-executing clients probe.",
+      "eMudhra announced it is exiting the public CA business and blamed a key-generation script it has not released; it signed a CRL with what may have been a good key then re-signed it with the weak key. Cloudflare points to quick-revocation and the upki project for faster trust-store updates."
+    ],
+    "summary": "Cloudflare reports that eMudhra, a public certificate authority, generated eight intermediate CA keys as the trivial integers 4, 56, 66, 115, 155, 156, 230, and 237, making the private keys recoverable from public certificates by anyone and allowing forged certificates for any domain accepted by clients not enforcing Certificate Transparency. Cloudflare patched high-impact systems, including Pingora origin proxies, within hours of learning of the issue on Oct 19, aided by an AI-assisted source-code analysis that enumerated affected systems within four hours. Pingora logging recorded about 22,000 handshakes with the weak keys in a week; roughly 160 involved forged certificates with mismatched SANs (some for IoT domains, some valid beyond public-CA limits), one dated under an hour after Mozilla's public bug report, which Cloudflare attributes to servers' default certificates rather than active interception, noting no interception signals seen. Probes from 50 million challenge-page loads indicate modern browsers are largely patched but bots, old browsers, and Android WebView lag, with more than half of probes on large networks still accepting the compromised chain and little movement after the first weekend; the data is heavily caveated as bot-skewed and limited to JavaScript-executing clients. eMudhra is exiting the public CA business and blamed an unreleased key-generation script, and Cloudflare points to quick-revocation mechanisms and the upki project as fixes.",
+    "channels": [
+      "security"
+    ],
+    "category": "security",
+    "subcategories": [
+      "research",
+      "privacy"
+    ],
+    "state": "confident",
+    "novelty": "first telemetry on real-world exploitation of eMudhra's trivial CA keys",
+    "audience": "security engineers, PKI/TLS practitioners, CA ecosystem watchers",
+    "source_url": "https://blog.cloudflare.com/emudhra-patching",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://blog.cloudflare.com/emudhra-patching/",
+        "points": null,
+        "comments": null,
+        "name": "Cloudflare Blog"
+      },
+      {
+        "url": "https://blog.cloudflare.com/emudhra-patching/",
+        "points": null,
+        "comments": null,
+        "name": "Cloudflare Blog – Cryptography"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-10-30T17:38:50+00:00",
+    "published_at": "2026-11-29T11:26:07.307796+00:00",
+    "curated_at": "2026-11-29T11:26:07.307796+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 722075,
     "story_id": "s_94d582ec2d02efb7",
     "title": "A Critique of GPUI",
@@ -379,6 +482,157 @@
     "first_seen": "2026-10-14T11:00:00+00:00",
     "published_at": "2026-11-23T10:31:39.894510+00:00",
     "curated_at": "2026-11-23T10:31:39.894510+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 694522,
+    "story_id": "s_59427cf44b5bc7c2",
+    "title": "Multi-layer Indexer: Overlapping Selection and Attention in DeepSeek Sparse Attention",
+    "relevance": 6,
+    "score": 4.179,
+    "why": "If you serve DeepSeek-V3.2 or GLM-5 long-context, this reuse trick hides the indexer scan that dominates decode time and gives up to 14.5% faster decode with no retraining and no new weights.",
+    "notes": [
+      "Mechanism: in DeepSeek Sparse Attention, every layer runs a lightning indexer that scores the full cache and keeps the top k=2048 tokens; at long context that scan, not the sparse attention, is the decode bottleneck. MLI has a layer attend the previous indexer layer's selection instead of its own, decoupling the scan so the indexer runs concurrently with the layer's attention.",
+      "Deployment claim: no retraining and no new weights; the default realization changes no kernel and runs inside SGLang's production decode graph, with an optional fused decode kernel for further speedup on DeepSeek-V3.2.",
+      "Composes with IndexCache (shipped as IndexShare in GLM-5.2): IndexCache drops the indexer from some layers, MLI hides the scan on the rest; tested under IndexCache's protocol at retentions 1/2 to 1/32 and contexts 10K to 195K.",
+      "Reported speedups (vs IndexCache at equal retention): up to 14.5% faster on DeepSeek-V3.2 and 9.8% on GLM-5 at 1/2 retention; 7.9% and 5.1% at 1/4. Gains are largest where IndexCache keeps the most indexers and grow with context.",
+      "At 128K context MLI at 1/4 retention reaches 1.32x the unmodified model's decode throughput, above IndexCache's 1.28x at 1/8, while keeping twice the fresh selections.",
+      "Caveat/methodology gap: accuracy on LongBench, RULER and LongBench v2 is reported as 'within a few percentage points' of IndexCache rather than with absolute numbers; all figures are the authors' own, no independent evaluation."
+    ],
+    "summary": "The paper introduces Multi-layer Indexer (MLI), an inference optimization for DeepSeek Sparse Attention as used in DeepSeek-V3.2 and the GLM-5 family. DSA precedes each layer with a lightning indexer that scores the full KV cache and keeps the top k=2048 tokens; at long context this indexer scan, not the sparse attention itself, dominates decode latency. Observing that adjacent layers select nearly identical tokens, MLI lets a layer attend the previous indexer layer's selection, removing the dependency so each indexer runs concurrently with its layer's attention. It requires no retraining or new weights, runs by default inside SGLang's production decode graph, and offers an optional fused decode kernel for DeepSeek-V3.2. MLI composes with IndexCache (GLM-5.2's IndexShare), which drops the indexer from some layers while MLI hides the scan on the rest. Across retentions 1/2 to 1/32 and contexts 10K-195K, the authors report up to 14.5% faster decode on DeepSeek-V3.2 and 9.8% on GLM-5 versus IndexCache at 1/2 retention, 1.32x baseline throughput at 128K/1.4 retention, and accuracy on LongBench, RULER and LongBench v2 within a few percentage points of IndexCache.",
+    "channels": [
+      "ai",
+      "ml-research",
+      "devtools"
+    ],
+    "category": "ai",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "reuses prior layer's indexer selection to hide decode-time scan latency",
+    "audience": "engineers running/optimizing long-context LLM inference serving stacks",
+    "source_url": "https://arxiv.org/abs/2611.03768",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://huggingface.co/papers/2611.03768",
+        "points": 5,
+        "comments": null,
+        "name": "Hugging Face Daily Papers"
+      },
+      {
+        "url": "https://arxiv.org/abs/2611.03768",
+        "points": null,
+        "comments": null,
+        "name": "arXiv cs.LG"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-04T05:00:00+00:00",
+    "published_at": "2026-11-29T12:15:09.494962+00:00",
+    "curated_at": "2026-11-29T12:15:09.494962+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 712795,
+    "story_id": "s_801796b35a8254c6",
+    "title": "The post-quantum future of web privacy",
+    "relevance": 6,
+    "score": 4.18,
+    "why": "If you run bot defenses or privacy proxies, the token schemes you deploy today are forgeable by a future quantum computer, and the proposed replacement trades 64-byte ECDSA signatures for multi-kilobyte post-quantum proofs you will have to re-engineer around.",
+    "notes": [
+      "Cloudflare proposes MOLE ('Moderation Of unLinkable Endorsements') as the next-generation successor to Privacy Pass, adding an issuer-hiding property: a client proves it holds an 'endorsement' from one anchor in a trusted anchor set without revealing which, then a moderator issues a MOLE credential. Goal is equal treatment of clients and managing agentic traffic.",
+      "Threat model split: Privacy Pass is unconditionally private (no attacker, quantum or not, can link redemption to issuance), but its RSA/elliptic-curve tokens are forgeable once quantum computers arrive; privacy survives Q-day, forgery resistance does not.",
+      "Size is the core cost driver. ML-DSA-44 signatures are 2,420 bytes vs 64 bytes for ECDSA-P256. The claimed enabling result is PoMFRIT (Baum et al., USENIX Security 2026), a blind signature from VOLE-in-the-Head plus the MAYO multivariate signature at 6.7KB; swapping MAYO for UOV (uov-Ip, FAEST-EM-128s) drops it to 4.3KB at the cost of larger public keys, described as competitive with lattice constructions.",
+      "Mechanism: VOLE-in-the-Head (Baum et al., Crypto 2023) proofs are efficient over small binary fields; Keccak (TurboSHAKE, 12 rounds vs 24) maps natively to its constraints (XOR=add, AND=multiply). Keccak evaluations dominate proof size, so reducing hash count and shrinking the Keccak state to 800 bits are the main optimizations. The stated design goal is decoupling parameter selection from protocol design so non-experts can build credentials, as with elliptic curves today.",
+      "Stated caveats: multivariate cryptanalysis is 'relatively immature' with recent attacks on parameter regimes; the 'one-more-UOV' assumption behind the hash-reduction optimization 'may turn out to be overly optimistic'; multivariate commitments risk both unforgeability and client privacy and need 'a lot more study.' UCSD/INRIA researchers forged a 1024-bit RSA signature using a Privacy Pass issuer as oracle; deployed Privacy Pass uses 2048-bit RSA.",
+      "All figures, size records, and security claims are Cloudflare's own or cited from the referenced papers; no independent benchmarks or methodology are provided, and MOLE is presented as a research direction, not a shipped product."
+    ],
+    "summary": "Cloudflare describes MOLE ('Moderation Of unLinkable Endorsements'), a proposed post-quantum successor to Privacy Pass, its anonymous token system deployed for a decade in products like iCloud Private Relay and Privacy Gateway. Privacy Pass remains unconditionally private but its RSA/elliptic-curve tokens would be forgeable by a quantum attacker, so a replacement is needed. MOLE adds an issuer-hiding property via 'endorsements' issued by anchors and redeemed by moderators, letting a client prove membership in a trusted anchor set without revealing which anchor signed. The post surveys post-quantum building blocks, centering on VOLE-in-the-Head zero-knowledge proofs combined with multivariate signatures (UOV, MAYO) and the PoMFRIT blind signature (USENIX Security 2026), reporting 6.7KB with MAYO and 4.3KB with UOV, versus 64-byte ECDSA and 2,420-byte ML-DSA-44. It details optimizations (TurboSHAKE's 12 rounds, a halved 800-bit Keccak state, fewer in-circuit hashes, multivariate commitments, MQ-friendly PRGs) that trade stronger computational assumptions for smaller proofs. The author repeatedly flags that multivariate cryptanalysis is immature and that aggressive optimizations risk forgeability (and, for some, privacy), affecting only token-forgery resistance rather than client privacy, and calls the work an active research direction needing more study.",
+    "channels": [
+      "security",
+      "ai"
+    ],
+    "category": "security",
+    "subcategories": [
+      "privacy"
+    ],
+    "state": "confident",
+    "novelty": "new MOLE protocol hides issuer identity in blind-signature credentials",
+    "audience": "security engineers and cryptographers working on post-quantum web protocols",
+    "source_url": "https://blog.cloudflare.com/vole-mole",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://blog.cloudflare.com/vole-mole/",
+        "points": null,
+        "comments": null,
+        "name": "Cloudflare Blog"
+      },
+      {
+        "url": "https://blog.cloudflare.com/vole-mole/",
+        "points": null,
+        "comments": null,
+        "name": "Cloudflare Blog – Cryptography"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-06T14:00:00+00:00",
+    "published_at": "2026-11-29T11:58:48.045426+00:00",
+    "curated_at": "2026-11-29T11:58:48.045426+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 668032,
+    "story_id": "s_5f39e8c47d9b4c16",
+    "title": "How We Could Have Backdoored Bash (Hacktron blog)",
+    "relevance": 6,
+    "score": 4.182,
+    "why": "Anyone who installs Bash trusts the GNU Savannah forge, and this chain shows a single registered account could have pushed an SSH key with write access to the upstream Bash repository.",
+    "notes": [
+      "The entry point was command injection in an email field: a registered-user address like `touch${IFS}/tmp/savane-rce-proof`@attacker.example executed code on Savannah's backend, using the `$IFS` shell variable to smuggle whitespace past input handling.",
+      "From that foothold Hacktron escalated their account to superuser and impersonated Bash's maintainer, then confirmed they could add an SSH key granting push access to the upstream Bash repository.",
+      "An unpatched kernel on the host yielded root and reachability to a GNU backup server, widening the blast radius beyond the forge application itself.",
+      "Hacktron found the bug using its own tooling and reported it to the Free Software Foundation on May 11, 2026; the article is titled as a 'could have' scenario, implying the attack was not pushed to production.",
+      "The article does not state when or whether the FSF patched the Savannah flaw or the kernel, nor does it detail Savannah's full user base or the number of hosted projects exposed."
+    ],
+    "summary": "Hacktron documents a vulnerability chain that could have let an attacker backdoor GNU Bash and other projects hosted on the GNU Savannah forge. A command-injection flaw in Savannah's email field (demonstrated with an address embedding `touch${IFS}/tmp/savane-rce-proof`) gave any registered user code execution on the backend. The researchers then escalated their account to superuser, impersonated Bash's maintainer, and confirmed they could add an SSH key with push access to the upstream Bash repository. An unpatched kernel on the host provided root and access to a GNU backup server. Hacktron says it reported the issue to the FSF on May 11, 2026; the piece is framed as a demonstrated capability rather than a deployed attack, and it does not describe remediation status.",
+    "channels": [
+      "security",
+      "devtools"
+    ],
+    "category": "security",
+    "subcategories": [
+      "supplychain"
+    ],
+    "state": "confident",
+    "novelty": "command-injection via email field let hackers RCE Savannah forge",
+    "audience": "security researchers and maintainers of critical open-source infra",
+    "source_url": "https://lwn.net/Articles/1104262",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://lwn.net/Articles/1104262/",
+        "points": null,
+        "comments": null,
+        "name": "LWN.net"
+      },
+      {
+        "url": "https://lwn.net/Articles/1104262/",
+        "points": null,
+        "comments": null,
+        "name": "LWN.net"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-10-31T14:00:42+00:00",
+    "published_at": "2026-11-29T11:26:42.543931+00:00",
+    "curated_at": "2026-11-29T11:26:42.543931+00:00",
     "model": "claude-opus-4-8"
   },
   {
