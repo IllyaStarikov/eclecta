@@ -688,6 +688,103 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 680513,
+    "story_id": "s_7d135310bf885f8d",
+    "title": "Nibnib: Image compression with extreme decompression speed",
+    "relevance": 6,
+    "score": 4.116,
+    "why": "If you push pixels on an RP2350 or similar microcontroller, this codec fits a decode into roughly 6 cycles per pixel: one byte in, two RGB565 pixels out, via a single add.",
+    "notes": [
+      "Core trick: the 256-entry, 32-bit palette stores a color delta, not an absolute color, so the decoder adds the looked-up value to the doubled previous pixel. This handles soft gradients better than a standard absolute palette.",
+      "Decode is two pixels per input byte (4bpp): `pix = ((pix >> 16) * 0x10001).wrapping_add(pal[inp])`, with the low 16 bits the left RGB565 pixel and the high 16 bits the right. Deterministic, left-to-right, no per-row state beyond the seed pair.",
+      "The format is deliberately bare: 2 bytes width, 2 bytes height, 256 32-bit palette entries, then rows; each row starts with two literal RGB565 pixels then (width-2)/2 palette-index bytes, stride padded to 4 bytes. No metadata, not meant for archival.",
+      "Encoding is asymmetric and orders of magnitude slower: brute-force search over all 256 palette entries per pixel pair, choosing minimum error, then Floyd-Steinberg error diffusion, weighting the pixel-pair sum over the difference because the eye is more sensitive to low spatial frequencies.",
+      "The initial palette is fixed, not adapted to the image: a cube of small deltas (needed to reach near-0 and full-scale values without overflow artifacts) plus Gaussian-weighted random entries; the author names adaptive palettes and deeper search as untried quality wins.",
+      "Known limitation: greedy search leaves trailing artifacts to the right of sharp edges; author suggests right-to-left or boustrophedon encoding since the add is invertible, while decode stays left-to-right. By raphlinus (Druid/Xilem/Vello); dual MIT/Apache-2.0."
+    ],
+    "summary": "Nibnib is an experimental image format by raphlinus optimized for extreme decompression speed on microcontrollers like the RP2350, targeting a budget of about 6 cycles per pixel for DVI output. It is a 4bpp palette format with a twist: each 256-entry, 32-bit palette value is a color delta rather than an absolute color, and decoding emits two RGB565 pixels per input byte by adding the palette lookup to the doubled previous pixel. The format is deliberately minimal (header, 256 palette entries, then rows), with no adaptive palette and no archival metadata. Encoding is heavily asymmetric: a brute-force search over palette entries combined with Floyd-Steinberg error diffusion adapted to pick pixel pairs, weighting the sum over the difference to match human sensitivity to low spatial frequencies. The author reports trailing artifacts near sharp edges from greedy left-to-right search and outlines fixes (bidirectional encoding, adaptive palettes, deeper search) that would slow encoding without changing the decoder. It is presented as a basic working prototype, dual-licensed MIT/Apache-2.0.",
+    "channels": [
+      "devtools",
+      "hardware"
+    ],
+    "category": "hardware",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "delta-palette image codec decoding 2 pixels/byte for microcontroller DVI",
+    "audience": "embedded/graphics engineers working on constrained microcontrollers (e.g. RP2350) needing ultra-fast image decode",
+    "source_url": "https://github.com/raphlinus/nibnib",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://news.ycombinator.com/item?id=50299811",
+        "points": 68,
+        "comments": 7,
+        "name": "Hacker News"
+      },
+      {
+        "url": "https://github.com/raphlinus/nibnib",
+        "points": null,
+        "comments": null,
+        "name": "Hacker News"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-10-30T04:17:06+00:00",
+    "published_at": "2026-11-29T18:22:24.245774+00:00",
+    "curated_at": "2026-11-29T18:22:24.245774+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 589587,
+    "story_id": "s_947d8bd0fbff5e95",
+    "title": "Sunsetting decomp.dev",
+    "relevance": 6,
+    "score": 4.14,
+    "why": "The maintainer of the main matching-decompilation leaderboard is pulling the plug because frontier models can now brute-force byte-exact source matches cheaply, and the social contract that made collaborative reverse-engineering work has collapsed under hostile AI forks and race-to-port opportunists.",
+    "notes": [
+      "Matching decompilation means producing source that compiles to the exact original machine code; historically this took years of human effort per moderately sized game, which is why decomp.dev (launched 2024) gamified progress with a public index and leaderboard.",
+      "The author dates the inflection to early-2026 Opus 4.6 and GPT-5.4, which reportedly knew the community's specific tools unprompted but still needed heavy human cleanup, produced 'cheating' matches (same machine code, implausible source), and cost too much per task.",
+      "GPT-6-Astra is described as the shift point: stronger long-horizon coherence, better cross-referencing of symbols and debug info, and especially good as a 'permuter', writing scripts that test many source forms across files and headers to find a match, all faster and cheaper than before.",
+      "What is actually being shut down: the main index and new-project submissions. Existing project pages and historical data stay live.",
+      "The author refuses to open-source or license decomp.dev's code (it has never had a license) and refuses a blanket AI ban, arguing 'slop' is too hard to define and moderate as a sole hobbyist.",
+      "Named grievances: hostile forks that 'finish' projects with AI against maintainers' wishes, low-effort AI PC ports built on decomps the porters never contributed to, and 'sloptubers' plus /r/decomps conflating 'decomp' with 'PC port'. All model capability claims are the author's, with no benchmarks or cost figures given."
+    ],
+    "summary": "The maintainer of decomp.dev, a site launched in 2024 to track and gamify matching-decompilation progress, announces it is disabling its main index and new-project submissions while keeping existing project pages and historical data online. The post argues that frontier LLMs have changed the economics of decompilation: it dates early signs to Opus 4.6 and GPT-5.4 in early 2026 (which reportedly knew the community's tools but needed heavy human cleanup and were too costly), and credits GPT-6-Astra with long-horizon coherence and strong 'permuter' behavior that cheaply brute-forces byte-exact source matches. The author's stated reason for sunsetting is social, not technical: AI has broken the community's cooperative norms through hostile forks of existing projects, opportunists racing to ship low-effort PC ports from others' decompilations, and content creators conflating 'decomp' (framed as research into how games work) with 'port'. The author explicitly rejects banning AI, saying slop is too hard to define and enforce for a lone hobbyist, and refuses to license decomp.dev's never-open-source code for forks. The capability and cost claims about specific models are the author's assertions, offered without benchmarks or methodology.",
+    "channels": [
+      "ai"
+    ],
+    "category": "ai",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "AI-driven decompilation broke a hobbyist community's social contract",
+    "audience": "engineers interested in AI's effect on open-source community dynamics and reverse engineering",
+    "source_url": "https://decomp.dev/",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://lobste.rs/s/kaerns/sunsetting_decomp_dev",
+        "points": 75,
+        "comments": 20,
+        "name": "Lobsters"
+      },
+      {
+        "url": "https://decomp.dev/",
+        "points": null,
+        "comments": null,
+        "name": "Lobsters"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-10-15T08:27:41.885-05:00",
+    "published_at": "2026-11-29T17:50:33.774544+00:00",
+    "curated_at": "2026-11-29T17:50:33.774544+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 683669,
     "story_id": "s_ea401f8298fb2fa9",
     "title": "Supermarkets freezers across Europe hit by second suspected cyber-attack",
@@ -2965,126 +3062,6 @@
     "first_seen": "2026-10-16T19:47:13+00:00",
     "published_at": "2026-11-23T17:45:07.796957+00:00",
     "curated_at": "2026-11-23T17:45:07.796957+00:00",
-    "model": "claude-opus-4-8"
-  },
-  {
-    "id": 658001,
-    "story_id": "s_e11c1befded2af56",
-    "title": "Investors turn on Google owner Alphabet after profit miss, ad slowdown and high spending",
-    "relevance": 6,
-    "score": 4.453,
-    "why": "The market cut hundreds of billions off a $4tn company despite 25% revenue growth, signaling that investors are now punishing AI capex guidance ($195-205bn for 2026, more in 2027) even when the cloud business funding it is growing triple digits.",
-    "notes": [
-      "Net profit fell 25% YoY to $26.2bn ($2.12/share), below FactSet estimates, dragged down by an $8.7bn loss on equity investments attributed to its SpaceX stake; revenue rose 25% to $127.6bn, just under the ~$128bn consensus.",
-      "Google Cloud revenue jumped 103% to $30.7bn with operating income tripling to $11.1bn; the company credited TPU sales, and is now selling the chips externally (OpenAI reportedly plans to buy some, Anthropic has committed to up to 1 million Google AI chips), framed as a challenge to Nvidia.",
-      "Capex hit $51.4bn for the quarter, more than double the $24bn a year earlier, with 2026 guidance of $195-205bn and a promise to keep raising spend in 2027; Pichai called it 'long-range planning, not a short-term allocation exercise.'",
-      "Spending outstripped operating cash flow for a second straight quarter, leaving a $9.1bn gap covered by $28.7bn in bond sales and $12.4bn in new share issuance; the quarter also included an EU fine.",
-      "Ad revenue grew 11% to $82bn (short of expectations); search rose 12% to $63.4bn (down from 17% prior quarter); YouTube ads rose 9% to $11.2bn (down from 13%); Gemini app hit 1bn users and models now process ~32bn tokens/minute, 4x a year ago.",
-      "Other Bets posted $372m revenue against a $2bn operating loss; Waymo does 500,000+ paid rides/week across 15 US metros, targeting 1m/week by year-end."
-    ],
-    "summary": "Alphabet shares fell double digits after Q3 2026 results showed net profit down 25% YoY to $26.2bn, missing estimates, partly due to an $8.7bn loss on its SpaceX equity stake. Revenue rose 25% to $127.6bn, just below consensus, with ad growth slowing (search up 12% vs 17% prior quarter, YouTube ads up 9% vs 13%). Google Cloud was the standout, up 103% to $30.7bn with operating income tripling to $11.1bn, which the company attributed partly to sales of its in-house TPU chips, now being sold externally to challenge Nvidia (OpenAI reportedly plans purchases; Anthropic committed to up to 1 million chips). Capex reached $51.4bn for the quarter, with full-year 2026 guidance of $195-205bn and more growth promised in 2027; spending outstripped operating cash flow for a second straight quarter, a $9.1bn gap covered by $28.7bn in bonds and $12.4bn in new shares. The reaction reflects investor anxiety about escalating AI infrastructure spend. Other items: Gemini app reached 1bn users, Waymo does 500,000+ weekly paid rides, and a US judge in September declined to force divestiture of Google's ad-tech business, imposing operating restrictions instead.",
-    "channels": [
-      "ai",
-      "startups",
-      "hardware"
-    ],
-    "category": "ai",
-    "subcategories": [],
-    "state": "confident",
-    "novelty": "capex guidance hits $195-205B as market punishes AI spend",
-    "audience": "investors and engineers tracking AI capex and cloud/TPU economics",
-    "source_url": "https://theguardian.com/technology/2026/oct/28/google-alphabet-q3-earnings-report",
-    "read_kind": "publication-free",
-    "free_link": null,
-    "paywalled": false,
-    "surfaces": [
-      {
-        "url": "https://www.theguardian.com/technology/2026/oct/28/google-alphabet-q3-earnings-report",
-        "points": 8,
-        "comments": null,
-        "name": "Mastodon trending links"
-      },
-      {
-        "url": "https://www.theguardian.com/technology/2026/oct/28/google-alphabet-q3-earnings-report",
-        "points": null,
-        "comments": null,
-        "name": "The Guardian"
-      },
-      {
-        "url": "https://www.theguardian.com/technology/2026/oct/28/google-alphabet-q3-earnings-report",
-        "points": null,
-        "comments": null,
-        "name": "Guardian Technology"
-      },
-      {
-        "url": "https://www.theguardian.com/technology/2026/oct/28/google-alphabet-q3-earnings-report",
-        "points": null,
-        "comments": null,
-        "name": "World news | The Guardian"
-      },
-      {
-        "url": "https://www.theguardian.com/technology/2026/oct/28/google-alphabet-q3-earnings-report",
-        "points": null,
-        "comments": null,
-        "name": "The Guardian"
-      }
-    ],
-    "sources_count": 5,
-    "first_seen": "2026-10-28T23:39:12+00:00",
-    "published_at": "2026-11-23T17:28:26.376282+00:00",
-    "curated_at": "2026-11-23T17:28:26.376282+00:00",
-    "model": "claude-opus-4-8"
-  },
-  {
-    "id": 645620,
-    "story_id": "s_fa8fddc2b8a7d3ad",
-    "title": "Trust Mechanisms for Offline Generative AI at the Edge: A Connectivity-Regime Framework and an Empirical Study on a Raspberry Pi 5",
-    "relevance": 6,
-    "score": 4.461,
-    "why": "If you are putting local LLMs on disconnected IoT hardware, this study shows the signing and validation layer you would reach for stops nine update attacks but is defeated by a single validly signed poisoned knowledge pack that drove 30 correct answers to zero.",
-    "notes": [
-      "Setup: Raspberry Pi 5 running fully local RAG under network isolation, three Qwen2.5 sizes, three context sizes, 300 SQuAD 2.0 questions. Code and data released.",
-      "The empirically calibrated retrieval-score gate scores AUROC 0.97 for detecting out-of-domain knowledge gaps but only 0.68 for in-topic unanswerable questions; for the 7B model, 96% of substantive answers to unanswerable-labelled questions match normalized spans of retrieved passages.",
-      "A deterministic output validator turns malformed outputs into explicit abstentions with no observed loss of correct answers; the NLI-based verifier tested adds little.",
-      "Cost tradeoffs: the 3B model matches the 7B gold-answer containment rate at under half the latency and estimated energy, though 7B exceeds a token-F1 of 0.5 far more often. Raising retrieved passages from 3 to 5 cut correctness from 75% to 52%.",
-      "Update channel: verifying a signed, versioned knowledge pack takes ~4.5 ms vs ~29 min to embed its passages on-device; signature and hash checks alone accept six of nine tested update attacks that layered verification rejects.",
-      "Hard limit: a validly signed but poisoned pack passes every pack check. On 30 previously correct questions, correct answers dropped to zero and 14 returned the injected answer. The authors state none of the evaluated mechanisms establishes the truth of the evidence."
-    ],
-    "summary": "The paper proposes a connectivity-regime framework (C0-C4) for generative AI in IoT settings with intermittent, restricted, or no network access, a taxonomy of inference-time trust mechanisms, and signed, versioned knowledge packs as the update channel for disconnected deployments. The authors evaluate these on a Raspberry Pi 5 running fully local retrieval-augmented generation under network isolation, using three Qwen2.5 model sizes, three context sizes, and 300 SQuAD 2.0 questions. A calibrated retrieval-score gate detects out-of-domain gaps well (AUROC 0.97) but in-topic unanswerable questions poorly (0.68), and a deterministic output validator converts malformed outputs to abstentions without losing correct answers while an NLI verifier adds little. On cost, a 3B model matches the 7B gold-answer containment rate at under half the latency and energy, and moving from three to five retrieved passages dropped correctness from 75% to 52%. Verifying a signed pack takes about 4.5 ms versus roughly 29 minutes to embed its passages on-device, and signature/hash checks alone accept six of nine tested update attacks. The central limitation: a validly signed but poisoned pack passes all checks, dropping correct answers on 30 questions to zero with 14 returning the injected answer, because none of the mechanisms establishes the truth of the evidence.",
-    "channels": [
-      "ai",
-      "security",
-      "hardware"
-    ],
-    "category": "ai",
-    "subcategories": [
-      "apps"
-    ],
-    "state": "confident",
-    "novelty": "connectivity-regime taxonomy + empirical trust-mechanism limits for offline edge RAG",
-    "audience": "engineers building offline/edge LLM or IoT RAG deployments with security requirements",
-    "source_url": "https://arxiv.org/abs/2610.33732",
-    "read_kind": "publication-free",
-    "free_link": null,
-    "paywalled": false,
-    "surfaces": [
-      {
-        "url": "https://huggingface.co/papers/2610.33732",
-        "points": 2,
-        "comments": null,
-        "name": "Hugging Face Daily Papers"
-      },
-      {
-        "url": "https://arxiv.org/abs/2610.33732",
-        "points": null,
-        "comments": null,
-        "name": "arXiv cs.CR"
-      }
-    ],
-    "sources_count": 2,
-    "first_seen": "2026-10-23T20:00:00.000Z",
-    "published_at": "2026-11-23T16:07:29.933104+00:00",
-    "curated_at": "2026-11-23T16:07:29.933104+00:00",
     "model": "claude-opus-4-8"
   }
 ]
