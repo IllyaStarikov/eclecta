@@ -48,6 +48,55 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 599960,
+    "story_id": "s_7fee0390dbe1822f",
+    "title": "Laser Fault Injection on a Budget: RP2350 Edition",
+    "relevance": 7,
+    "score": 4.163,
+    "why": "The RP2350's Secure Boot, hardened with a dedicated redundancy coprocessor and max-sensitivity glitch detectors, falls to a single laser fault from a rig whose main boards cost under €25 in parts plus roughly €390 for the objective and laser diode.",
+    "notes": [
+      "Target is the DEFCON 2024 RP2350 Hacking Challenge: a Pico 2 locked with Secure Boot, OTP-stored secret, SWD disabled, signed firmware, and glitch detectors at maximum sensitivity; the goal is recovering the secret.",
+      "Secure Boot lives in the Boot ROM and is backed by a Redundancy Co-Processor (RCP): per-boot random-seeded stack canaries, enforced instruction-order assertions, two-pattern boolean validation, XOR-parity redundant 32-bit integers, and panic halts, plus pseudorandom delays on RCP instructions.",
+      "Laser fault injection was chosen over voltage glitching because the glitch detectors reportedly defeat simple voltage attacks; aiming the laser away from the detector circuits injects a fault without tripping them.",
+      "Backside die exposure uses a ~€30 engraving tool to remove the ground pad; the destroyed ground connection is repaired with MG Chemicals 9410 conductive epoxy, a method the author admits is not 100% reliable and limits the chip to low clock speeds (adequate since the Boot ROM runs conservatively).",
+      "Platform combines an OpenFlexure Delta Stage, an infrared backside optical path, a €90 infinity-corrected objective, a laser diode negotiated at ~€300 for five pieces, a Pi Camera v2 NoIR, and hand-assembled carrier/I/O boards at under €10 and under €15 BOM; an FPGA swaps between two QSPI flashes per request, called instrumental to the attack. Files and source are published.",
+      "Caveats: the laser spot is large and elliptical with uncertain optical power (lenses specified only for visible light), success required repeated reworks raising peak current via soldered RLC changes, and the excerpt cuts off before detailing the exact targeted Boot ROM instruction sequence."
+    ],
+    "summary": "A security researcher built a custom, low-cost laser fault injection (LFI) platform to beat the DEFCON 2024 RP2350 Hacking Challenge, recovering an OTP-stored secret by bypassing the microcontroller's Boot ROM-enforced Secure Boot with a single laser-induced fault. The RP2350 defends Secure Boot with a Redundancy Co-Processor providing stack canaries, instruction-order checks, redundant value validation, and panic halts, alongside configurable glitch detectors set to maximum sensitivity; LFI was chosen because aiming the laser away from the detector circuits injects faults without triggering them, unlike voltage glitching. The attack requires desoldering the chip, mechanically exposing the die from the backside with a ~€30 engraving tool, and restoring ground via conductive epoxy, a process the author concedes is imperfect and limits the chip to low clock speeds (acceptable since the Boot ROM runs conservatively). The rig pairs an OpenFlexure Delta Stage with an infrared optical path, a €90 objective lens, a laser diode (~€300 for five units), a Pi NoIR camera, and FPGA-driven custom boards, including an I/O board that swaps between two QSPI flashes per request. The author publishes manufacturing files and source, positions the work as roughly an order of magnitude cheaper than professional setups, and compares it to NetSPI's RayV-Lite shown at Black Hat 2024. The article text is an excerpt that ends before the specific targeted Boot ROM instruction sequence and full exploit are detailed, and the author flags uncertainty about how current pulses translate to optical power on the die.",
+    "channels": [
+      "security",
+      "hardware"
+    ],
+    "category": "security",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "custom cheap laser fault injection rig breaks RP2350 Secure Boot",
+    "audience": "hardware security researchers and embedded engineers working on chip-level attestation",
+    "source_url": "https://courk.cc/rp2350-challenge-laser",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://news.ycombinator.com/item?id=50101649",
+        "points": 60,
+        "comments": 16,
+        "name": "Hacker News"
+      },
+      {
+        "url": "https://courk.cc/rp2350-challenge-laser",
+        "points": null,
+        "comments": null,
+        "name": "Hacker News"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-10-15T10:24:16+00:00",
+    "published_at": "2026-11-29T16:45:23.531382+00:00",
+    "curated_at": "2026-11-29T16:45:23.531382+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 623171,
     "story_id": "s_61de1e453b6f69d5",
     "title": "Hackers got a four-day head start on epic PHP2Shell vulnerability",
@@ -636,6 +685,155 @@
     "first_seen": "2026-10-14T11:00:00+00:00",
     "published_at": "2026-11-23T10:31:39.894510+00:00",
     "curated_at": "2026-11-23T10:31:39.894510+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 683669,
+    "story_id": "s_ea401f8298fb2fa9",
+    "title": "Supermarkets freezers across Europe hit by second suspected cyber-attack",
+    "relevance": 6,
+    "score": 4.15,
+    "why": "If you run internet-reachable OT, this is the playbook: a few commands to an exposed refrigeration controller destroyed stock overnight in hundreds of stores, and thousands of those controllers were still reachable after the first attack.",
+    "notes": [
+      "On Monday, retailers in seven European countries (Belgium, Estonia, Ireland, Finland, Luxembourg, the Netherlands, Sweden) reported fridges and freezers pushed to as high as 50C/122F overnight; several confirmed hacks.",
+      "This follows a French attack last month that hit as many as 700 supermarkets (Intermarche, Carrefour, Leclerc, Monoprix, Cooperative U), overriding controllers from -27C to over 50C, causing fires and tens of millions of euros in losses; individual stores reportedly lost from tens of thousands to over EUR130,000.",
+      "The French controllers were mostly supplied by Denmark's Danfoss, which said it had identified security flaws last year and 'long recommended' updates; Ansii later found controllers from two other vendors were also targeted. No claims of responsibility.",
+      "SentinelOne's Tom Hegel says the absence of financial demands points to sabotage rather than extortion; Tributech's Patrick Lamplmair says thousands of controllers stayed internet-reachable after the French attack and many have known, unpatched flaws. Both are vendor-affiliated voices, not official attribution.",
+      "Mechanism in Belgium: Sabcobel, which runs Delhaize's refrigeration, said evaporators were switched to defrost mode. Scope cited includes Ahold Delhaize (dozens), Carrefour Belgium (~15 of 700), SuperValu Ireland (13 of 223, one model), Ikea Mons, Sweden's Coop and ICA, Finland's Kesko, Estonia's Selver.",
+      "EU food commissioner Christophe Hansen called it 'a deliberate attempt to disrupt our food supply chain'; the article cites fears of state-sponsored hybrid attacks after Russia's 2022 invasion but offers no attribution, and some attacks (Estonia's Kitman Coldtech) were contained within minutes with no significant damage."
+    ],
+    "summary": "Supermarket chains in at least seven European countries (Belgium, Estonia, Ireland, Finland, Luxembourg, the Netherlands, Sweden) reported on Monday that refrigeration and freezer systems were remotely pushed to as high as 50C overnight, with several companies confirming cyber-attacks. The incidents echo a French attack last month that compromised as many as 700 supermarkets via refrigeration controllers mostly supplied by Danfoss, causing fires and tens of millions of euros in losses; Danfoss said it had flagged flaws last year and recommended updates, and France's Ansii found two other vendors' controllers were also targeted. Affected retailers in the new wave include Ahold Delhaize, Carrefour, Ikea, Coop/ICA, SuperValu, Kesko and Selver, though reported damage was often limited and some attacks were contained quickly. Security researchers quoted (SentinelOne's Tom Hegel, Tributech's Patrick Lamplmair) argue the lack of ransom demands indicates sabotage exploiting large estates of exposed, unpatched OT and building-management systems, with thousands of controllers still internet-reachable after the French attack. There have been no claims of responsibility and no official attribution; the EU food commissioner called the campaign a deliberate attempt to disrupt the food supply chain.",
+    "channels": [
+      "security"
+    ],
+    "category": "security",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "OT/IoT sabotage campaign spreads to seven countries after France attack",
+    "audience": "security researchers and critical-infrastructure/OT engineers",
+    "source_url": "https://theguardian.com/world/2026/nov/02/supermarket-freezers-across-europe-hit-by-second-suspected-cyber-attack",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://www.theguardian.com/world/2026/nov/02/supermarket-freezers-across-europe-hit-by-second-suspected-cyber-attack",
+        "points": 43,
+        "comments": null,
+        "name": "Mastodon trending links"
+      },
+      {
+        "url": "https://www.theguardian.com/world/2026/nov/02/supermarket-freezers-across-europe-hit-by-second-suspected-cyber-attack",
+        "points": null,
+        "comments": null,
+        "name": "Tildes"
+      },
+      {
+        "url": "https://www.theguardian.com/world/2026/nov/02/supermarket-freezers-across-europe-hit-by-second-suspected-cyber-attack",
+        "points": null,
+        "comments": null,
+        "name": "World news | The Guardian"
+      }
+    ],
+    "sources_count": 3,
+    "first_seen": "2026-11-02T12:44:28+00:00",
+    "published_at": "2026-11-29T17:00:53.427522+00:00",
+    "curated_at": "2026-11-29T17:00:53.427522+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 622789,
+    "story_id": "s_837eb400318a8025",
+    "title": "Right Screen, Wrong Transition: World Models as Verifiers for GUI Agents",
+    "relevance": 6,
+    "score": 4.169,
+    "why": "If you build or defend GUI agents, the attack surface moves from \"is this screen suspicious\" to \"did this screen legitimately follow that action,\" and this paper shows a 17 ms vector comparison that screen-only monitors cannot match by construction.",
+    "notes": [
+      "Core argument: for GUI agents, safety is a property of the transition, not the screen. A login page after tapping Sign in is expected; the identical page after tapping View order is a hijack, so a monitor that inspects only screens can be defeated by replaying a legitimate screen.",
+      "LGWM is a decoder-free, action-conditioned world model that predicts the representation (encoded embedding) of the next screen directly rather than emitting text, code, or images, so verification reduces to comparing predicted vs observed vectors instead of running a second model to judge two outputs.",
+      "Trained on 1.85M real GUI transitions without semantic annotation; the authors frame this as needing no labeled supervision.",
+      "Self-reported results on RSWT-BENCH: training-free score reaches 0.987 AUC at 17 ms per decision, claimed on par with the strongest closed-source VLMs and about 10 AUC points above generative GUI world models at over three orders of magnitude lower latency.",
+      "The residual direction (difference between predicted and observed representation) separates harmful from benign mismatches at 0.953 AUC, where prompted VLMs are reported near chance.",
+      "Caveats: numbers are self-reported on the authors' own diagnostic benchmark (RSWT-BENCH), where each credential screen is deliberately paired with both a legitimate and a hijacked transition so screen-only detectors are at chance by design; no external methodology or third-party replication is cited in the abstract."
+    ],
+    "summary": "The paper argues that safety for GUI agents is a property of state transitions, not individual screens: an attacker can reuse a legitimate screen (for example a credential/login page) after an unrelated action, so detectors that inspect only the current screen fail. It introduces LGWM, a decoder-free, action-conditioned world model that predicts the encoded representation of the next screen directly, trained on 1.85M real GUI transitions without semantic annotation. Because the prediction lives in representation space, verification becomes a vector comparison, and the residual (prediction minus observation) also indicates whether a mismatch is harmful. On the authors' RSWT-BENCH diagnostic, where each credential screen appears under both legitimate and hijacked transitions so screen-only detectors are at chance by construction, the training-free score reaches 0.987 AUC at 17 ms per decision, reported on par with the strongest closed-source VLMs and roughly 10 AUC points above generative GUI world models at over 1000x lower latency. The residual direction separates harmful from benign violations at 0.953 AUC, where prompted VLMs are near chance. The authors position verification as a third role for world models alongside simulation and planning, and claim the predicted state is a usable future state rather than a bare anomaly score; all metrics are self-reported on their own benchmark.",
+    "channels": [
+      "ai",
+      "security"
+    ],
+    "category": "ai",
+    "subcategories": [
+      "agents"
+    ],
+    "state": "confident",
+    "novelty": "decoder-free world model verifies GUI agent transitions, not just screens",
+    "audience": "researchers/engineers building GUI/computer-use agent safety and verification layers",
+    "source_url": "https://arxiv.org/abs/2610.11942",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://huggingface.co/papers/2610.11942",
+        "points": 102,
+        "comments": null,
+        "name": "Hugging Face Daily Papers"
+      }
+    ],
+    "sources_count": 1,
+    "first_seen": "2026-10-07T20:00:00.000Z",
+    "published_at": "2026-11-29T16:29:14.871492+00:00",
+    "curated_at": "2026-11-29T16:29:14.871492+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 696222,
+    "story_id": "s_20d95c1c565a3bda",
+    "title": "Length Is Cheap, Competition Is Not: Attention Predicts Context Rot in Retrieval",
+    "relevance": 6,
+    "score": 4.175,
+    "why": "If you blame long-context retrieval failures on token count, you are tuning the wrong knob: this paper's probe shows attention competition from distractors, not length, drives the errors, so adding neutral context is nearly free while a single rival value is not.",
+    "notes": [
+      "Neutral filler is free: accuracy holds at 0.97 to 1.00 up to 32K tokens on Qwen2.5-1.5B, across 5 open models (0.5B to 3B, four families).",
+      "Distractors formatted like the evidence, placed at the same positions, drop accuracy to 0.16 to 0.33; one statement giving the queried key a rival value multiplies loss 9 to 110x, and each additional rival adds more.",
+      "Across 126,473 trials, attention mass left on the evidence explains up to 58% of loss variance; log length explains at most 8%.",
+      "The masked-filler protocol behind prior 'length hurts' claims reproduces on MMLU (11 to 18 points lost at 30K tokens) but fails a visible control in retrieval: masking costs 45 accuracy points at 32K while the same filler left visible costs none, implying prior results confounded masking with length.",
+      "Authors release the probe and all 126K trial-level measurements; claims are self-reported from this preprint and limited to small open models (0.5B to 3B) on retrieval tasks."
+    ],
+    "summary": "The paper argues that long-context retrieval failures stem from competition for attention, not input length. On five open models (0.5B to 3B parameters, four families) across 126,473 trials, neutral filler leaves accuracy at 0.97 to 1.00 up to 32K tokens, while distractors formatted like the evidence drop accuracy to 0.16 to 0.33; a single rival value for the queried key multiplies loss 9 to 110x, with each added rival compounding it. Attention mass remaining on the evidence explains up to 58% of the variance in loss, versus at most 8% for log length. The authors show that the masked-filler protocol used in prior 'length hurts' claims reproduces on MMLU (11 to 18 points lost at 30K) but fails a visible control in retrieval: masking costs 45 accuracy points at 32K tokens while the same filler left visible costs none, suggesting the prior effect conflates masking with length. The probe and all trial-level measurements are released; results are self-reported and confined to small open models.",
+    "channels": [
+      "ai",
+      "ml-research"
+    ],
+    "category": "ai",
+    "subcategories": [
+      "evals"
+    ],
+    "state": "confident",
+    "novelty": "attention-mass-left-on-evidence predicts context rot, not length",
+    "audience": "engineers building RAG/long-context retrieval systems",
+    "source_url": "https://arxiv.org/abs/2611.04169",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://huggingface.co/papers/2611.04169",
+        "points": 0,
+        "comments": null,
+        "name": "Hugging Face Daily Papers"
+      },
+      {
+        "url": "https://arxiv.org/abs/2611.04169",
+        "points": null,
+        "comments": null,
+        "name": "arXiv cs.CL"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-04T05:00:00+00:00",
+    "published_at": "2026-11-29T15:56:42.673161+00:00",
+    "curated_at": "2026-11-29T15:56:42.673161+00:00",
     "model": "claude-opus-4-8"
   },
   {
@@ -2887,210 +3085,6 @@
     "first_seen": "2026-10-23T20:00:00.000Z",
     "published_at": "2026-11-23T16:07:29.933104+00:00",
     "curated_at": "2026-11-23T16:07:29.933104+00:00",
-    "model": "claude-opus-4-8"
-  },
-  {
-    "id": 631256,
-    "story_id": "s_e509e616038dff0d",
-    "title": "Dream-1",
-    "relevance": 6,
-    "score": 4.471,
-    "why": "A single hosted API can now drive bimanual parallel-gripper robots it was never trained on, including an 18-year-old PR2, at a claimed $0.0013 per action and no per-robot data collection to start.",
-    "notes": [
-      "Dream Labs left stealth with $90M in seed funding and put Dream-1 behind a public API; the client code shown is a few calls (set_observation, get_action).",
-      "The method, World Action Models, predicts video and actions jointly and commands any two-arm/parallel-gripper robot through a shared end-effector pose space, with the robot's own IK solver converting poses to joints; the head and wrist cameras reduce unseen grippers to 'shapes moving through a scene.' Zero-shot quality depends on the robot's IK solver and varies by robot.",
-      "Precursor DreamZero (Feb 2026) reportedly generalized zero-shot after post-training on just 30 minutes of YAM robot data, versus the hundreds-to-thousands of hours the company says embodiment-specific transfer usually needs.",
-      "Self-reported pricing: $3/hr for Dream-1, $2/hr for Dream-1-flash; each call returns 1.6s of actions, ~2,250 calls/hour. When zero-shot falls short, Fine-tuning-as-a-Service (FaaS) adapts per robot; examples needed 5 min of data for close embodiments, 77 min for Dexmate's dexterous hands, 98 min for modified YAM end effectors. Fine-tuning raised language-following scores on 10 of 12 beta-partner robots, and one-shot still beats zero-shot (gap remains).",
-      "Benchmark claims come from Robocurve, described as a Public Benefit Corporation evaluating the model independently (RoboDojo-RC Tier 1, Oct 18 2026): Dream-1 claimed above Opus 5.5 and Gemini 4 Argon, at 16x lower cost per attempt than Gemini 4 Argon and 1.7x faster than GPT-6 Astra. Methodology beyond the tier name is not given in the text.",
-      "Hardware context cited: ~$2k bimanual arm setups, 7 semi-humanoids under $15k, and Hugging Face's $399 Microduck selling 10,000+ units within days. Dream-1 is limited to bimanual parallel-gripper manipulation; mobile manipulators and dexterous hands are stated as future, not shipped."
-    ],
-    "summary": "Dream Labs came out of stealth with $90M in seed funding and released Dream-1, a World Action Model served through a public API that the company says can control bimanual, parallel-gripper robots it never saw in training, including the 18-year-old PR2, with no per-robot fine-tuning or demonstrations. The approach predicts video and actions together and commands robots through a shared end-effector pose space, relying on head and wrist cameras so that unfamiliar grippers appear only as pixels; the robot's own inverse-kinematics solver turns predicted poses into joint commands, and the company notes zero-shot quality varies with that solver and across tasks. Dream Labs frames this as a way out of robotics' cold-start problem, pairing it with a hardware trend toward cheap bimanual arms and semi-humanoids. Self-reported running cost is $3/hr for Dream-1 and $2/hr for the lighter Dream-1-flash, roughly $0.0009-$0.0013 per action; when zero-shot is insufficient, a Fine-tuning-as-a-Service path adapts the model from minutes-to-hours of robot data and lifted language-following on 10 of 12 beta robots. Benchmark claims placing Dream-1 ahead of Opus 5.5 and Gemini 4 Argon at 16x lower cost come from Robocurve, described as an independent Public Benefit Corporation, but the post gives little methodology detail. The post is a vendor launch and states real limits: coverage is confined to bimanual parallel-gripper manipulation, and a gap between one-shot and zero-shot performance remains.",
-    "channels": [
-      "ai",
-      "ml-research",
-      "hardware"
-    ],
-    "category": "ai",
-    "subcategories": [],
-    "state": "confident",
-    "novelty": "zero-shot control of unseen robot embodiments via World Action Models",
-    "audience": "robotics/ML engineers tracking generalist robot policies",
-    "source_url": "https://dreamlabs.ai/research/dream-1",
-    "read_kind": "publication-free",
-    "free_link": null,
-    "paywalled": false,
-    "surfaces": [
-      {
-        "url": "https://news.ycombinator.com/item?id=50223785",
-        "points": 114,
-        "comments": 58,
-        "name": "Hacker News"
-      },
-      {
-        "url": "https://dreamlabs.ai/research/dream-1/",
-        "points": null,
-        "comments": null,
-        "name": "Hacker News"
-      }
-    ],
-    "sources_count": 2,
-    "first_seen": "2026-10-24T18:23:24+00:00",
-    "published_at": "2026-11-23T15:19:04.613364+00:00",
-    "curated_at": "2026-11-23T15:19:04.613364+00:00",
-    "model": "claude-opus-4-8"
-  },
-  {
-    "id": 589593,
-    "story_id": "s_90d1a3d6ceb2496e",
-    "title": "Everyone is doing Git on S3 wrong",
-    "relevance": 6,
-    "score": 4.476,
-    "why": "If agents push every commit instead of batching, the single-repo write ceiling becomes the bottleneck, and Enroute's vendor benchmark claims 7,600 pushes/sec into one repo versus the ~120-300/sec Cursor reports for the S3-WAL design.",
-    "notes": [
-      "The target is the S3-backed write-ahead-log design (Cursor/SpaceX 'Continuity', August, plus open-source clones like walgit): any machine rebuilds a repo from an immutable packfile log whose entries become visible via conditional PUTs to a single WAL index object. Reads scale (Cursor claims linear to 100 replicas), but writes serialize through that one index and must land on one on-disk copy, which Cursor reports caps at ~120 pushes/sec on S3 Standard and >300 on S3 Express One Zone.",
-      "Root problem with treating Git as plain content-addressed storage on S3: Git traverses a graph (ref to commit to tree to blobs, plus delta chains) where each next key is known only after the prior read returns, so each hop is a 30-40ms round trip. The fix both designs use is data locality via packfiles; Enroute's claim is it keeps locality without pinning a full on-disk copy per replica.",
-      "Enroute architecture: stateless compute tier plus a 'ledger' tier running one replicated log per repo with CockroachDB-style MultiRaft consensus holding refs and the layer list. Pushes build immutable 'layers' lock-free in parallel; only the ref commit is ordered via compare-and-swap. Small pushes inline into the log; layers >1 MiB go straight to the bucket. Appending a log entry is cited at 1-2ms with group-commit fsyncs, versus a bucket round trip.",
-      "Storage format cuts the object graph along commit boundaries into per-commit 'segments' grouped into immutable 'layers' (LSM-like: ~once/sec flush, merge ~8 similar layers into one ~8x larger, byte copies without recompression). Serving a fetch replays segments along common ancestry rather than walking the live graph. Caveats stated: duplicate objects across segments (deduped at build), shallow clones must send boundary deltas in full, partial clones rely on same-kind object clustering.",
-      "Benchmarks are self-reported. Peak 7,600 pushes/sec on a single repo (EC2+S3, forgemark); the author frames this as ~18x Entire.io and ~1,000x GitHub while explicitly noting the numbers come from different setups and give only order-of-magnitude. Versus stock Git 2.56.0 over git http-backend/Apache on linux.git: shallow clones >2x faster, partial clones on par, full clones ~17% slower, incremental fetches ~13% slower, with the lag blamed on more expensive client-side delta decoding. Cold vs warm full clone of linux.git: 128.6s vs 126.0s.",
-      "Listed gaps: no garbage collection yet (immutable layers leave unreachable objects after force-push/branch delete), HTTP smart protocol only (no SSH), no cross-node routing so repos cache redundantly, slow cold-start fetch performance, no compute autoscaling, and a planned server-side gRPC write API for agents."
-    ],
-    "summary": "The post from Enroute argues that current S3-backed Git hosting designs, led by Cursor/SpaceX's August 'Continuity' work and its open-source imitators, scale reads well but serialize writes through a single write-ahead-log index per repository and still require every replica to hold a full on-disk copy of the repo. Enroute's alternative separates stateless compute from a storage tier whose 'ledger' runs one MultiRaft-replicated log per repo (holding refs and a layer list), with object storage for durability; pushes build immutable layers lock-free and only ref commits are ordered via compare-and-swap. A custom format cuts the object graph into per-commit segments grouped into immutable layers, letting the server answer clones/fetches by replaying segments along common ancestry instead of walking the graph, with LSM-style flush and compaction to the bucket. Self-reported benchmarks claim over 7,600 pushes/sec into one repository (framed loosely as ~18x Entire.io and ~1,000x GitHub, with the author noting differing setups), shallow clones over 2x faster than stock Git, but full clones ~17% and incremental fetches ~13% slower due to costlier client-side delta decoding. All performance numbers are vendor-produced, and the project still lacks garbage collection, SSH support, cross-node routing, and autoscaling.",
-    "channels": [
-      "devtools",
-      "ai"
-    ],
-    "category": "ai",
-    "subcategories": [],
-    "state": "confident",
-    "novelty": "critiques S3-backed Git WAL designs, proposes locality-first alternative",
-    "audience": "infra engineers building or evaluating Git hosting at scale",
-    "source_url": "https://enroute.sh/blog/everyone-is-doing-git-on-s3-wrong",
-    "read_kind": "publication-free",
-    "free_link": null,
-    "paywalled": false,
-    "surfaces": [
-      {
-        "url": "https://lobste.rs/s/ydo1wi/everyone_is_doing_git_on_s3_wrong",
-        "points": 9,
-        "comments": 3,
-        "name": "Lobsters"
-      },
-      {
-        "url": "https://enroute.sh/blog/everyone-is-doing-git-on-s3-wrong",
-        "points": null,
-        "comments": null,
-        "name": "Lobsters"
-      }
-    ],
-    "sources_count": 2,
-    "first_seen": "2026-10-15T04:07:04.765-05:00",
-    "published_at": "2026-11-23T14:14:32.876974+00:00",
-    "curated_at": "2026-11-23T14:14:32.876974+00:00",
-    "model": "claude-opus-4-8"
-  },
-  {
-    "id": 565692,
-    "story_id": "s_aa232bf767b57ce5",
-    "title": "OpenSSH 10.6",
-    "relevance": 6,
-    "score": 4.477,
-    "why": "If you run sshd on Linux built with PAM disabled, 10.6p2 closes a password-authentication bypass; separately, OpenSSH has switched to shipping fixes in more frequent releases rather than batching them, so patch cadence just changed.",
-    "notes": [
-      "10.6p2 (2026-11-05): fixes a password authentication bypass exploitable via sshd(8) on Linux systems built and run with PAM support disabled (noted as affecting musl libc setups); the team says the root cause is outside sshd but is avoidable there. Reported by Özgün Kültekin of Wakefield.",
-      "Release-policy change: OpenSSH reports that AI-identified security bugs are repeatedly rediscovered independently by other researchers, which it reads as evidence adversaries can find them too; for now it is making more frequent releases instead of batching fixes until the next planned one. Several fixes credit work 'in collaboration with Claude and Anthropic Research.'",
-      "10.6 Security: disables the LZ77 dictionary coder to mitigate the 'Crossing the Streams' chosen-plaintext side channel (Bäumer/Brinkmann, arXiv:2609.07709) that recovers secrets across multiplexed channels sharing one compression dictionary; compression is now less effective, and app-level compression is recommended instead. Also disallows '$' and '\\\\' in command-line usernames to block shell injection via ProxyCommand/Match exec.",
-      "Post-quantum: enables the hybrid ssh-mldsa44-ed25519 signature algorithm (dropping the prior experimental '@openssh.com' suffix, so old keys must be regenerated) and, in 10.6p2, allows it as a CA signature algorithm. WarnWeakCrypto is now on by default server-side and logs non-PQ-safe key agreement.",
-      "Deprecations: scp(1) -R (remote-to-remote copy) now emits a warning and will later be ignored, citing shell-quoting injection risk; support for platforms needing root for PTY allocation without fd-passing (QNX 6, SCO OpenServer 5) is slated for removal, and GatewayPorts/StreamLocalForwarding are forcibly disabled there now. The --disable-fd-passing configure option was removed.",
-      "Other 10.6 items: FIDO resident keys preserve credProtect PIN/biometric policy; ssh-add -P skips PIN where not required; new PubkeyAuthOptions max-pk-ok (default 6) separates key-probe tests from MaxAuthTries; default KDF rounds raised 24 to 32 with a 1M-round cap; fallback ed25519 switched from SUPERCOP to libsodium."
-    ],
-    "summary": "OpenSSH 10.6 (2026-10-06) and the follow-up 10.6p2 (2026-11-05) ship security fixes alongside a stated change in release practice: because AI-found bugs are being independently rediscovered by other researchers, the team now releases bugfixes more frequently rather than batching them. 10.6p2's headline fix is a password-authentication bypass exploitable through sshd on Linux built with PAM disabled (musl setups), with the root cause described as outside sshd. 10.6 disables the LZ77 dictionary coder to mitigate the 'Crossing the Streams' compression side channel (arXiv:2609.07709), tightens command-line username parsing against shell injection, and enables the hybrid post-quantum signature ssh-mldsa44-ed25519 (requiring regeneration of experimentally-generated keys). It begins deprecating scp -R and support for platforms that need root for PTY allocation without fd-passing (QNX 6, SCO OpenServer 5), forcibly disabling GatewayPorts and StreamLocalForwarding on those platforms now. Several fixes credit collaboration with Claude and Anthropic Research. All vendor and reporter claims here are self-reported in the release notes; no independent verification is provided.",
-    "channels": [
-      "security",
-      "devtools"
-    ],
-    "category": "security",
-    "subcategories": [],
-    "state": "confident",
-    "novelty": "AI-found bug reports now shaping OpenSSH release cadence",
-    "audience": "sysadmins and security engineers maintaining SSH infrastructure",
-    "source_url": "https://openssh.org/releasenotes.html",
-    "read_kind": "publication-free",
-    "free_link": null,
-    "paywalled": false,
-    "surfaces": [
-      {
-        "url": "https://news.ycombinator.com/item?id=49983791",
-        "points": 243,
-        "comments": 12,
-        "name": "Hacker News"
-      },
-      {
-        "url": "https://www.openssh.org/releasenotes.html#10.6p2",
-        "points": null,
-        "comments": null,
-        "name": "Hacker News"
-      }
-    ],
-    "sources_count": 2,
-    "first_seen": "2026-10-06T20:41:39+00:00",
-    "published_at": "2026-11-23T13:27:33.368939+00:00",
-    "curated_at": "2026-11-23T13:27:33.368939+00:00",
-    "model": "claude-opus-4-8"
-  },
-  {
-    "id": 689389,
-    "story_id": "s_012f464fbd189790",
-    "title": "Hackers behind $6.3bn Binance heist ‘used malware and bogus job interviews’",
-    "relevance": 6,
-    "score": 4.491,
-    "why": "The intrusion that drained $6.3bn from Binance started with a wallet engineer's laptop, not a smart-contract bug, so your supply-chain and social-engineering defenses matter more than your on-chain security.",
-    "notes": [
-      "Binance's own post-incident update puts the total drained from hot wallets at $6.34bn, with $2.85bn frozen or intercepted; the rest remains unrecovered.",
-      "The chain started in June: a company engineer inadvertently downloaded malware that exposed the roles of the team maintaining Binance's cryptowallet infrastructure, mapping targets for later.",
-      "September phase used a recruitment lure: a fake project director contacted a second engineer on a job-hunting platform, ran a sham HR video interview and a 'CEO' chat-app interview, and used the second interview to plant malware.",
-      "Binance says that on Oct 20 the attacker combined the compromised machine with an internal AI tool to seize control of two wallet developers' systems; on Oct 29, using stolen credentials from the first engineer, they ran a malicious script from the second developer's computer to launch the theft. The article does not describe what the AI tool is or how it was abused.",
-      "FBI attributed the hack to North Korea; Kim Yo-jong called the claim 'absurd rhetoric' via KCNA. The article notes DPRK deepfake-interview tactics usually run the other way, with fake IT applicants seeking jobs to funnel money to Pyongyang.",
-      "Details of the attack chain are self-reported by Binance; no independent forensic confirmation is provided in the article."
-    ],
-    "summary": "Binance disclosed the attack chain behind a $6.34bn hot-wallet theft, saying it began in June when an engineer inadvertently downloaded malware that exposed the wallet-infrastructure team's roles. In September, attackers ran a recruitment scam against a different engineer, using a fake job listing, a sham HR video interview, and a chat-app interview with a fictitious company's 'CEO' to deliver a second malware payload. On Oct 20 the attacker used the compromised machine plus an internal AI tool to take over two wallet developers' systems, and on Oct 29 used stolen credentials and a malicious script to trigger the theft; Binance says $2.85bn has been frozen or intercepted. The FBI blames North Korea, which denied involvement through Kim Yo-jong, calling the accusation 'absurd rhetoric.' The account is Binance's self-reported version, and the article gives no detail on the internal AI tool's nature or role.",
-    "channels": [
-      "security"
-    ],
-    "category": "security",
-    "subcategories": [
-      "supplychain"
-    ],
-    "state": "confident",
-    "novelty": "attack chain details: malware, fake interviews, internal AI tool hijack",
-    "audience": "security engineers, crypto infra teams, incident responders",
-    "source_url": "https://theguardian.com/business/2026/nov/03/hackers-63bn-binance-heist-malware-bogus-job-interviews-cryptocurrency",
-    "read_kind": "publication-free",
-    "free_link": null,
-    "paywalled": false,
-    "surfaces": [
-      {
-        "url": "https://www.theguardian.com/business/2026/nov/03/hackers-63bn-binance-heist-malware-bogus-job-interviews-cryptocurrency",
-        "points": null,
-        "comments": null,
-        "name": "The Guardian"
-      },
-      {
-        "url": "https://www.theguardian.com/business/2026/nov/03/hackers-63bn-binance-heist-malware-bogus-job-interviews-cryptocurrency",
-        "points": null,
-        "comments": null,
-        "name": "Guardian Technology"
-      },
-      {
-        "url": "https://www.theguardian.com/business/2026/nov/03/hackers-63bn-binance-heist-malware-bogus-job-interviews-cryptocurrency",
-        "points": null,
-        "comments": null,
-        "name": "The Guardian"
-      }
-    ],
-    "sources_count": 3,
-    "first_seen": "2026-11-03T19:00:23+00:00",
-    "published_at": "2026-11-23T11:19:54.197543+00:00",
-    "curated_at": "2026-11-23T11:19:54.197543+00:00",
     "model": "claude-opus-4-8"
   }
 ]
