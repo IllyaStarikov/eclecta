@@ -96,6 +96,119 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 663903,
+    "story_id": "s_d99ee9a0df321d41",
+    "title": "When the Kubernetes API went silent: A three-layer networking mystery",
+    "relevance": 7,
+    "score": 4.3,
+    "why": "If you run GKE on Private Service Connect, intermittent \"i/o timeout\" errors reaching the kube-apiserver can be none of your fault: a FIN_WAIT_2 socket leak that only a COS kernel update (GKE 1.33.5+) actually fixes.",
+    "notes": [
+      "Three stacked bugs produced one symptom: (1) PSC miss-thread processing reordered a client FIN past the server's own FIN at the PIGv virtual NIC; (2) Envoy's shutdown(SHUT_WR) half-close kept the socket non-orphaned, so tcp_fin_timeout (set to 60s) never started; (3) a Linux 6.1 tcp_ack() path returned zero for an old-but-RFC-5961-acceptable ACK, so the FIN was silently discarded. The socket stayed in FIN_WAIT_2 past two minutes.",
+      "The long-lived FIN_WAIT_2 let PSC NAT reuse the same 5-tuple source port (e.g. 53426), triggering an RFC 5961 challenge ACK. A February USPS rollout, meant to fix a separate proxy-protocol security bug, began dropping those challenge ACKs as 'invalid ACK' packets; Andromeda's 'Proxy protocol drop: invalid ACK packet' counter spiked from flat to several drops/second, and the fresh SYN got an out-of-place ACK instead of a SYN-ACK.",
+      "Scope per the writeup: ~800 developers blocked and production releases frozen for weeks across europe-west (first errors in a UAT cluster in europe-west3); five clusters affected, including external clients like developer laptops and GitHub Actions runners.",
+      "Dead ends ruled out: a kopf custom operator (errors predated it by 8 days, continued after shutdown), External Secrets Operator, Twistlock scanners, conntrack exhaustion (table at ~50% of 1.3M default), and control-plane VM resizing (kube-apiserver latencies were healthy).",
+      "Resolution had three prongs: Feb rollback of the USPS change (clusters recovered by early March), a proper PSC proxy-protocol fix guarded by a PacketDrill regression test, and the root-cause kernel patch 'net: tcp: accept old ack during closing' (commit 795a7dfbc3d9, Eric Dumazet) merged in 6.9.7, backported to 6.6.y/6.1.y LTS, shipping in GKE 1.33.5+.",
+      "The diagnostic lever was simultaneous packet capture at the host NIC, the PIGv virtual NIC, and inside the kube-apiserver container; comparing host-NIC (ordered) against PIGv (reordered) exposed bug #1. Account is an anonymized Google Cloud support engagement, so numbers are self-reported."
+    ],
+    "summary": "Google Cloud recounts a January 2026 GKE support case where pods and external clients intermittently got \"i/o timeout\" errors reaching the Kubernetes API server across europe-west, blocking roughly 800 developers and freezing production releases for weeks. After ruling out customer operators, security agents, conntrack exhaustion, and control-plane overload, simultaneous packet captures showed fresh SYNs answered by an out-of-place ACK belonging to a stale connection. Three bugs combined: PSC miss-thread processing reordered a client FIN at the virtual NIC, Envoy's SHUT_WR half-close kept the socket non-orphaned so tcp_fin_timeout never fired, and a Linux 6.1 tcp_ack() path silently discarded an old-but-acceptable FIN, leaving sockets in FIN_WAIT_2 for over two minutes. That delay let PSC NAT reuse the port and trigger an RFC 5961 challenge ACK, which a February USPS security change was newly dropping. Fixes were layered: a February rollback of the USPS change (recovery by early March), a correctness fix with a PacketDrill test, and the root-cause kernel patch (commit 795a7dfbc3d9 by Eric Dumazet) merged in 6.9.7, backported to LTS, and shipped in GKE 1.33.5+. The account is based on an anonymized customer engagement, so the figures are self-reported.",
+    "channels": [
+      "devtools",
+      "security"
+    ],
+    "category": "software",
+    "subcategories": [
+      "infra"
+    ],
+    "state": "confident",
+    "novelty": "deep postmortem: 3 stacked bugs across PSC, NLB, kernel caused control-plane timeouts",
+    "audience": "SREs/platform engineers debugging GKE networking and control-plane connectivity issues",
+    "source_url": "https://cloud.google.com/blog/products/networking/the-three-layer-gke-network-mystery",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://cloud.google.com/blog/products/networking/the-three-layer-gke-network-mystery/",
+        "points": null,
+        "comments": null,
+        "name": "Google Cloud Blog – Containers & Kubernetes"
+      },
+      {
+        "url": "https://cloud.google.com/blog/products/networking/the-three-layer-gke-network-mystery/",
+        "points": null,
+        "comments": null,
+        "name": "Google Cloud Blog (main)"
+      },
+      {
+        "url": "https://cloud.google.com/blog/products/networking/the-three-layer-gke-network-mystery/",
+        "points": null,
+        "comments": null,
+        "name": "Google Cloud Blog – Networking"
+      }
+    ],
+    "sources_count": 3,
+    "first_seen": "2026-10-30T16:00:00+00:00",
+    "published_at": "2026-11-28T23:24:32.217541+00:00",
+    "curated_at": "2026-11-28T23:24:32.217541+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 576276,
+    "story_id": "s_490509889aa28046",
+    "title": "A UAF turned RCE",
+    "relevance": 7,
+    "score": 4.303,
+    "why": "If you ship curl in anything that uploads over HTTPS, CVE-2026-92392 is a server-triggerable path from memory corruption to code execution, and the fix lives in curl 8.23.0.",
+    "notes": [
+      "CVE-2026-92392, graded HIGH (curl declines to assign CVSS): a malicious HTTP/2 server zeroes the stream window to pause an upload, returns a partial response, then resets the stream, which completes the transfer in error but leaves a dangling pointer to the freed easy handle.",
+      "During multi-handle cleanup libcurl reuses that dangling pointer, allocating a download buffer that lands in the freed handle's memory; the server's data first leaks local addresses (defeating ASLR) and then overwrites a function pointer that libcurl calls, yielding RCE.",
+      "Exploitation is narrow: upload must be roughly 135KB, attacker must know the target architecture, the payload area is only about 23 bytes, and the allocation sequence depends on libc flavor, TLS cert bundle, nghttp2, and OpenSSL/TLS 1.3 session-ticket behavior; curl expects most attempts to just crash and rates real-world success slim.",
+      "Reported September 15 by Luna Tong at Anthropic using their new OSS Scanner (the post says AI models are 'presumably' involved); curl confirmed it within hours and shortened the release cycle from eight weeks to six to ship the fix.",
+      "Fix direction: curl is replacing internal handle pointers with transfer identifiers looked up on demand (slightly slower, harder to dangle); Stenberg reiterates no plan to rewrite curl in Rust, citing portability beyond Rust's own platform support and the C team's lack of Rust expertise."
+    ],
+    "summary": "curl 8.23.0 fixes CVE-2026-92392, a HIGH-severity use-after-free in HTTP/2 upload handling. A malicious server pauses an in-progress upload by zeroing the HTTP/2 window, sends a partial response, then resets the stream; curl finishes the transfer but keeps a dangling pointer to the freed easy handle. During multi-handle cleanup libcurl reuses that pointer, letting server-controlled data occupy the freed memory, first leaking local addresses to defeat ASLR and then overwriting a function pointer that libcurl invokes, producing remote code execution. Daniel Stenberg stresses the attack needs tightly specific conditions (roughly a 135KB upload, known architecture, a precise allocation pattern tied to libc/TLS versions, and a ~23-byte payload area), so most attempts should merely crash and real-world exploitation is deemed unlikely. The bug was reported by Luna Tong at Anthropic via their new OSS Scanner and confirmed within hours, prompting curl to cut the release cycle from eight weeks to six. The long-term fix replaces internal handle pointers with on-demand transfer-identifier lookups; the post reaffirms curl will not be rewritten in Rust.",
+    "channels": [
+      "security",
+      "devtools"
+    ],
+    "category": "security",
+    "subcategories": [
+      "vulns"
+    ],
+    "state": "confident",
+    "novelty": "detailed UAF-to-RCE chain in curl's HTTP/2 upload handling found by AI scanner",
+    "audience": "systems/security engineers and C/curl maintainers",
+    "source_url": "https://daniel.haxx.se/blog/2026/10/14/a-uaf-turned-rce",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://lobste.rs/s/g46xkj/uaf_turned_rce",
+        "points": 16,
+        "comments": 4,
+        "name": "Lobsters"
+      },
+      {
+        "url": "https://daniel.haxx.se/blog/2026/10/14/a-uaf-turned-rce/",
+        "points": null,
+        "comments": null,
+        "name": "Daniel Stenberg (daniel.haxx.se)"
+      },
+      {
+        "url": "https://daniel.haxx.se/blog/2026/10/14/a-uaf-turned-rce/",
+        "points": null,
+        "comments": null,
+        "name": "Lobsters"
+      }
+    ],
+    "sources_count": 3,
+    "first_seen": "2026-10-14T09:44:11+00:00",
+    "published_at": "2026-11-28T23:08:50.120875+00:00",
+    "curated_at": "2026-11-28T23:08:50.120875+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 600143,
     "story_id": "s_869237da7a148423",
     "title": "Ship Your Interpreter",
