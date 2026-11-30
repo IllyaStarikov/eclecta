@@ -688,6 +688,57 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 739451,
+    "story_id": "s_7c29ba14b7286a4b",
+    "title": "ExpertCrowd-SWE: Measuring Frontier Coding Agents on Expert-Authored Engineering Tasks in Unfamiliar Codebases",
+    "relevance": 6,
+    "score": 4.022,
+    "why": "Even the top agent, Claude Opus 5.5, clears only 67.3% on expert-written multi-file tasks in unfamiliar repos, so if your work means landing real changes maintainers would merge, frontier coding agents still miss a third of the bar.",
+    "notes": [
+      "100 expert-authored change requests pinned to real commits across 87 open-source projects and 11 languages; median ticket is 148 words, median reference solution changes 471 lines. Each task ships a sealed reference solution and a task-specific grader with weighted, mostly executable criteria that awards partial credit, plus must-pass blockers and pass/fail gates encoding what a maintainer would refuse to merge.",
+      "Each task image is calibrated so the reference solution scores 1.0 and both the untouched repo and an inert change score 0; nearly half also include lazy and adversarial control patches the grader must classify as failing. The final 100 were selected for difficulty against current frontier models.",
+      "7 frontier models, 5 runs each, 3,495 scored runs in one harness giving each model its provider-native tool interface. Reported leaders: Claude Opus 5.5 at 67.3% and GPT-6 Astra at 63.7% (no statistically significant gap), then Claude Fable 5.1 at 46.5%, Gemini 3.8 Flash at 40.0%.",
+      "A statistically indistinguishable mid-tier of Qwen 3.8 Max, DeepSeek V4.1 Flash and Grok 4.6 scores 32-34%; the full score range spans 35 points.",
+      "No task is solved by every model, and on 80 of 100 tasks no model earns full credit on all five runs. Median steps per run range from 33 to 166 depending on model, with little relation to score.",
+      "Only 24 tasks are released with environments, graders and results; 76 are held out to limit contamination. All model scores are benchmark-reported; no external replication is cited in the abstract."
+    ],
+    "summary": "EC-SWE is a benchmark of 100 expert-authored, multi-file software engineering tasks that evaluate autonomous coding agents against pinned commits of real repositories in large, unfamiliar codebases. Tasks span 87 open-source projects and 11 languages, with a median 148-word ticket and a median reference solution changing 471 lines; each pairs a sealed reference solution with a task-specific grader using weighted, mostly executable criteria, partial credit, and must-pass blockers, and nearly half include adversarial or lazy control patches the grader must reject. The authors evaluated 7 frontier models at 5 runs each (3,495 scored runs) in a single harness with provider-native tool interfaces. Claude Opus 5.5 (67.3%) and GPT-6 Astra (63.7%) led with no statistically significant gap, followed by Claude Fable 5.1 (46.5%), Gemini 3.8 Flash (40.0%), and a statistically tied cluster of Qwen 3.8 Max, DeepSeek V4.1 Flash and Grok 4.6 (32-34%). No task was fully solved by all models, on 80 tasks no model earned full credit across all five runs, and median step counts (33-166) had little relation to score. 24 tasks are released publicly and 76 are held out to limit contamination; all scores are benchmark-reported.",
+    "channels": [
+      "ai",
+      "devtools"
+    ],
+    "category": "ai",
+    "subcategories": [
+      "agents"
+    ],
+    "state": "confident",
+    "novelty": "expert-authored multi-file SWE benchmark with adversarial-patch grading",
+    "audience": "engineers evaluating coding agent capability/benchmarks",
+    "source_url": "https://arxiv.org/abs/2611.13246",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://arxiv.org/abs/2611.13246",
+        "points": null,
+        "comments": null,
+        "name": "arXiv cs.AI"
+      },
+      {
+        "url": "https://arxiv.org/abs/2611.13246",
+        "points": null,
+        "comments": null,
+        "name": "arXiv cs.SE"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-11T05:00:00+00:00",
+    "published_at": "2026-11-30T01:05:19.233746+00:00",
+    "curated_at": "2026-11-30T01:05:19.233746+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 678217,
     "story_id": "s_a0eed17a1c0c7291",
     "title": "Tips for more effective fuzz testing with AFL++",
@@ -3003,63 +3054,6 @@
     "first_seen": "2026-10-16T20:59:01+00:00",
     "published_at": "2026-11-26T03:46:55.191971+00:00",
     "curated_at": "2026-11-26T03:46:55.191971+00:00",
-    "model": "claude-opus-4-8"
-  },
-  {
-    "id": 576813,
-    "story_id": "s_b9db4b6fd5bd8c7f",
-    "title": "Gemini 4 Argon for Robotics",
-    "relevance": 6,
-    "score": 4.441,
-    "why": "A frontier LLM now claims to write and verify its own robot control code, build MuJoCo digital twins from video, and generate 4,500+ simulated episodes that lift a real bimanual Franka's task success from 56% to 75% — all numbers self-reported, with no paper or independent methodology.",
-    "notes": [
-      "ERQA (Embodied Reasoning) benchmark: Argon scores 87% using 'pure reasoning' and is claimed to outperform every other frontier model. This is DeepMind's own number, with no methodology, baseline comparisons, or external verification published.",
-      "Control stack is code-as-policies: Argon emits curl calls to a local HTTP server (POST /plan) invoking primitives like grasp, place_until_contact, move_until_contact, goto with explicit yaw_deg/pitch_deg, verifying against an annotated wrist-cam reticle in a closed visual-servoing loop. Demonstrated on a Boston Dynamics Spot (12-DoF legs + 6-DoF arm) and a simple 6-DoF arm.",
-      "Sim-to-real data generation claim: from one overhead RGB photo, Argon reconstructs a calibrated MuJoCo twin, defines a 77-task curriculum, and synthesizes 4,500+ domain-randomized episodes for VLA fine-tuning, reported to raise real success rate 56%->75% and cut completion time 35s->24s.",
-      "Digital-twin and physics demos impose anti-cheating constraints: objects move only via mj_step contact, no welds, no external forces, no copying logged tactile readings; teleop commands may deviate <=0.55 rad (arm) / 0.65 rad (hand). Other demos cite a 76-DoF humanoid with 22-DoF hands, 500 Hz (dt=0.002s) stepping, and a 'mujoco_warp' throw verified as 6/6 box knockdown.",
-      "Also claims steering the Gemini Omni video world model via timestamped action prompts, 4-level hindsight annotation of an ALOHA 2 origami episode (G1 goal, 6 G2 subtasks, 17 G3 primitives, QC reweighting 0.15x-0.25x for behavior cloning), and reproducing robotics papers into MuJoCo WebAssembly browser labs verified in headless Chromium.",
-      "Shipping as model ID gemini-4-argon in the Interactions API with day-one google-genai SDK support and as a selectable model in Google Antigravity. The post is a marketing blog: every capability is a vendor demo prompt, with no technical paper, ablations, or reproducibility details."
-    ],
-    "summary": "Google DeepMind introduced Gemini 4 Argon, a general-purpose physical-reasoning model aimed at the robotics stack, positioned as progress toward \"physical AGI.\" DeepMind claims Argon scores 87% on the ERQA embodied-reasoning benchmark via pure reasoning and outperforms other frontier models, but provides no methodology or independent verification. The post shows demo prompts across the robotics lifecycle: controlling a Boston Dynamics Spot quadruped and a 6-DoF arm through curl-based motion primitives and an annotated wrist-cam visual-coordinate harness; building MuJoCo digital twins from teleoperation and egocentric video under explicit no-cheating physics constraints; steering the Gemini Omni video world model; producing hierarchical hindsight annotations; and reproducing robotics papers as MuJoCo WebAssembly browser labs. The headline quantitative claim is that Argon-generated simulation data (4,500+ episodes from a single RGB photo) raised a bimanual Franka FR3's real-world success rate from 56% to 75% and cut completion time from 35s to 24s. Argon is available as gemini-4-argon in the Interactions API, the google-genai SDKs, and Google Antigravity. All figures are vendor self-reported; there is no accompanying technical paper or external benchmark audit.",
-    "channels": [
-      "ai",
-      "hardware"
-    ],
-    "category": "hardware",
-    "subcategories": [
-      "devices"
-    ],
-    "state": "confident",
-    "novelty": "frontier model claims 87% on embodied reasoning benchmark via pure reasoning",
-    "audience": "robotics/embodied-AI engineers building VLM-driven control stacks",
-    "source_url": "https://deepmind.google/blog/gemini-4-argon-for-robotics",
-    "read_kind": "publication-free",
-    "free_link": null,
-    "paywalled": false,
-    "surfaces": [
-      {
-        "url": "https://deepmind.google/blog/gemini-4-argon-for-robotics/",
-        "points": null,
-        "comments": null,
-        "name": "Google DeepMind Blog"
-      },
-      {
-        "url": "https://developers.googleblog.com/gemini-4-argon-for-robotics/",
-        "points": null,
-        "comments": null,
-        "name": "Google Developers Blog"
-      },
-      {
-        "url": "https://developers.googleblog.com/gemini-4-argon-for-robotics/",
-        "points": null,
-        "comments": null,
-        "name": "Google Developers Blog"
-      }
-    ],
-    "sources_count": 3,
-    "first_seen": "2026-10-13T16:01:58+00:00",
-    "published_at": "2026-11-23T18:32:10.430985+00:00",
-    "curated_at": "2026-11-23T18:32:10.430985+00:00",
     "model": "claude-opus-4-8"
   }
 ]
