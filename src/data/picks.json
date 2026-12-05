@@ -2558,54 +2558,5 @@
     "published_at": "2026-11-28T21:34:53.735753+00:00",
     "curated_at": "2026-11-28T21:34:53.735753+00:00",
     "model": "claude-opus-4-8"
-  },
-  {
-    "id": 651459,
-    "story_id": "s_d79f329c2f73f666",
-    "title": "Gaussian Splats part 3: There's always a bigger scene",
-    "relevance": 6,
-    "score": 4.325,
-    "why": "If you render Gaussian splats in Unreal, registering each splat as a GPU Scene instance silently caps you at ~16M per asset; this walks through the custom indirect-draw path that removes that ceiling and streams scenes larger than VRAM.",
-    "notes": [
-      "Unreal's GPU Scene imposes an undocumented ~16M-instance-per-mesh cap; crossing it causes partial visibility and corruption. The author bypasses GPU Scene entirely with a DrawIndexedInstancedIndirect path and a custom vertex factory that samples sorted splat buffers from textures, deriving the camera-facing quad procedurally in the shader (no mesh geometry in memory). Output is pixel-identical; a ~30M-splat test asset then rendered fine.",
-      "Because sort-key generation already iterates every splat per frame, GPU-side frustum culling writes only the visible count into the indirect draw buffer, making per-frame splat count variable and setting up a level-of-detail system.",
-      "Each splat costs ~32 bytes packed (position, scale, orientation, opacity, spherical-harmonic coefficients), so real photogrammetry captures exceed VRAM. LOD uses PlayCanvas's Streamed SOG format: a spatial tree of 'leaf' regions, each with decimated LOD levels, indexed by a root lod-meta.json.",
-      "LOD level is chosen via screen-space error (SSE): density gives approximate inter-splat spacing, projected to pixels and compared against a threshold tau, exposed to users as Low/Medium/High (High = default). Streaming is async, coarse-LOD-first, over HTTP leaf by leaf; chunk uploads are fenced so a chunk only becomes drawable the frame after its upload provably landed.",
-      "A second limit: splats stored in a texture laid out 4096 per row hit the RHI max texture dimension of 16384, capping a single texture at ~67M splats. Widening rows toward 16384 raises this to ~268M splats (~8.6GB VRAM); beyond that a fixed texture pool keeps a bounded working set, evicting most-distant-first under a memory budget, so on-disk scene size is unbounded.",
-      "Open items the author flags: LOD selection is slow, eviction is naive, overdraw is the main rendering-performance limiter, and 4DGS is untouched. Streamed SOG support ships in OKO Unreal and OKO Web; a single-file no-LOD scene falls out as the degenerate single-resident-chunk case on the same code path."
-    ],
-    "summary": "Part 3 of a Magnopus/OKO engineering series on rendering Gaussian splats in Unreal Engine. The author discovers that an earlier instanced-rendering approach, which registered each splat with Unreal's GPU Scene, silently capped assets at ~16M splats; the fix drops GPU Scene and issues a classic DrawIndexedInstancedIndirect call driven by a custom vertex factory that samples sorted splat data from textures, yielding pixel-identical output with no instance ceiling and GPU-side per-frame culling. VRAM then becomes the limit (~32 bytes per splat), so the renderer adopts PlayCanvas's Streamed SOG format: a spatial tree of leaf regions with decimated LOD levels, selected per frame via a screen-space-error threshold (tau, surfaced as Low/Medium/High) and streamed coarse-to-fine over disk or HTTP with async loading and fenced GPU uploads. A further texture-dimension limit (RHI max 16384) capped a single texture at ~67M splats; widening rows raises it to ~268M (~8.6GB VRAM), and a fixed texture pool with most-distant-first eviction under a memory budget lets on-disk scenes exceed GPU and machine memory. The author presents the result as effectively unlimited, notes a ~30M-splat scene now opens in seconds and sharpens over time, and lists remaining weaknesses (slow LOD selection, naive eviction, overdraw) plus shipped Streamed SOG support in OKO Unreal and OKO Web.",
-    "channels": [
-      "devtools",
-      "hardware"
-    ],
-    "category": "hardware",
-    "subcategories": [],
-    "state": "confident",
-    "novelty": "Unreal GPU Scene's 16M-instance cap bypassed via custom indirect draw pipeline",
-    "audience": "graphics/rendering engineers building large-scale Gaussian splat renderers",
-    "source_url": "https://magnopus.com/blog/gaussiansplats-part-3-theres-always-a-bigger-scene",
-    "read_kind": "publication-free",
-    "free_link": null,
-    "paywalled": false,
-    "surfaces": [
-      {
-        "url": "https://news.ycombinator.com/item?id=50209269",
-        "points": 98,
-        "comments": 21,
-        "name": "Hacker News"
-      },
-      {
-        "url": "https://www.magnopus.com/blog/gaussiansplats-part-3-theres-always-a-bigger-scene",
-        "points": null,
-        "comments": null,
-        "name": "Hacker News"
-      }
-    ],
-    "sources_count": 2,
-    "first_seen": "2026-10-23T14:07:21+00:00",
-    "published_at": "2026-11-28T12:38:17.204086+00:00",
-    "curated_at": "2026-11-28T12:38:17.204086+00:00",
-    "model": "claude-opus-4-8"
   }
 ]
