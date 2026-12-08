@@ -263,6 +263,107 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 735330,
+    "story_id": "s_54a634bc9e2b86d7",
+    "title": "The Neuron Basis: Goodfire's Curt Tigges on Agentic Interp, Monosemanticity & Reverse Engineering",
+    "relevance": 6,
+    "score": 3.777,
+    "why": "If MLP neurons are directly readable at scale, interpretability teams can drop the sparse-autoencoder helper layer and study a model's units head-on, with an agent pipeline that costs about $45 at most per neuron and recovers 74% of an ablation's next-token distortion.",
+    "notes": [
+      "Subject model is Qwen3.6-35B-A3B: 40 layers, 256 routed experts per layer with 8 active per token plus one shared expert, 512 neurons per expert, roughly 5M MLP neurons; neurons are bipolar, so the count of expressible 'things' is about double.",
+      "Dynamic sparsity, not pruning: two regimes discussed. Percentile-band keeps each neuron's extreme positive and negative activations and replaces the rest with the neuron's near-zero mean; top-K passes only the strongest K within each active expert and zeroes the rest. Top-64-of-512 suppresses ~88% of per-token activations. Curt reports near-parity on many benchmarks; reasoning first degraded (loops, over-checking) then recovered to parity-or-better after a short fine-tuning run. The transcript does not say which regime the benchmark/fine-tuning numbers refer to.",
+      "Mechanism for bounded polysemanticity: gated (SwiGLU) MLPs multiply a gate projection and an up projection, so a neuron acts like a small conjunction and can switch between a few meanings (his example: 'oral health' vs 'marine wildlife') each read by disjoint downstream neurons. Gated variants trace to Shazeer's GLU Variants Improve Transformer (2020), not the Llama 3.1 era Curt loosely cited.",
+      "The 'neuron scientist' loop: cluster activating examples (by inputs, text, co-activation), have an agent propose and test a hypothesis via sentence edits, minimal-pair counterfactuals, and steering, then a separate system scores tokens from the description alone and patches those predicted activations back after ablation. Headline metric is 74% damage-weighted recovery of the ablation's KL divergence, explicitly not 74% accuracy and not 74% of the model understood.",
+      "Caveats stated by the guest: attention and the residual stream are not claimed as understood; facts live in connections between neurons, not in single neurons (a few dozen neurons encode Impressionist vs post-Impressionist painters); double-negative activations remain unexplained; long-context tests ran to ~32K tokens on coding, with million-token behavior left as future work. Most costs are unoptimized and the $45 figure is a single anecdote, not a per-neuron budget.",
+      "Context and sourcing: this is a podcast companion to Nick Cammarata's essay 'Neural Networks Are Already Clean'; several references (Persona Vectors, the AE Studio localization paper) are editorial identifications the guest did not cite by title. Related work cited includes Shabalin & Piotrowski, which finds many transcoder features are neurons in disguise but uses a learned correction in its strongest comparisons."
+    ],
+    "summary": "On The Cognitive Revolution, Goodfire's Curt Tigges argues that individual MLP neurons are more directly interpretable than the field assumed, needing fewer active at once and, when polysemantic, carrying a compact bounded set of meanings rather than hundreds. Working on Qwen3.6-35B-A3B (40 layers, 256 routed experts per layer, 8 active per token, 512 neurons per expert, ~5M neurons), he credits two changes: capable agents that can comb every firing context and gated (SwiGLU) MLPs whose multiplied gate and up projections let a neuron act as a conjunction with disjoint downstream readers per meaning. His 'neuron scientist' agent clusters activating examples, proposes and tests hypotheses, then patches description-derived activations back after ablation, reporting 74% damage-weighted recovery of the ablation's KL divergence (not accuracy). Sparsity experiments keep only the strongest activations (e.g., top-64-of-512 suppresses ~88% within active experts) with near-parity on many benchmarks after a short fine-tuning run that restores degraded reasoning. Tigges is explicit about limits: attention and the residual stream are not understood, facts live in connections rather than single neurons, double-negative activations are unexplained, tests reached only ~32K tokens, and per-neuron costs ($45 at most in one run) are unoptimized anecdotes. The host frames the work as progress but stresses interpretability remains unsolved.",
+    "channels": [
+      "ai",
+      "ml-research"
+    ],
+    "category": "ai",
+    "subcategories": [
+      "agents"
+    ],
+    "state": "confident",
+    "novelty": "agentic pipeline shows MoE neurons are mostly monosemantic, highly sparsifiable",
+    "audience": "interpretability researchers and ML engineers working on model internals/sparsity",
+    "source_url": "https://cognitiverevolution.ai/the-neuron-basis-goodfire-s-curt-tigges-on-agentic-interp-monosemanticity-reverse-engineering",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://www.cognitiverevolution.ai/the-neuron-basis-goodfire-s-curt-tigges-on-agentic-interp-monosemanticity-reverse-engineering/",
+        "points": null,
+        "comments": null,
+        "name": "The Cognitive Revolution"
+      },
+      {
+        "url": "https://www.cognitiverevolution.ai/the-neuron-basis-goodfire-s-curt-tigges-on-agentic-interp-monosemanticity-reverse-engineering-newsletter/",
+        "points": null,
+        "comments": null,
+        "name": "The Cognitive Revolution"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-10T19:09:02+00:00",
+    "published_at": "2026-12-07T23:16:33.118512+00:00",
+    "curated_at": "2026-12-07T23:16:33.118512+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 735083,
+    "story_id": "s_a9a77bc165469244",
+    "title": "Skipper, Airbnb’s embedded workflow engine, is now open source",
+    "relevance": 6,
+    "score": 3.777,
+    "why": "If you run a JVM service with multi-step processes glued together by custom retry jobs, state tables, and polling loops, there is now an Apache-2.0 alternative that keeps durable execution in-process and drops the separate orchestration cluster.",
+    "notes": [
+      "Workflows are plain Java or Kotlin classes; a Workflow describes orchestration (decisions, ordering, waits) and Actions do side-effecting work. Recovery re-executes the workflow method from the top, replaying durably checkpointed action results, which requires deterministic workflow code: clock reads, randomness, and I/O go in actions, not the workflow body.",
+      "Architecture: service replicas run the workflow runtime and scheduler and share a database holding workflow state and scheduled work. The scheduler polls for runnable tasks and uses leases to coordinate ownership; if a replica fails another takes over, with takeover timing set by scheduling and lease settings. The tradeoff is the service team now owns workflow execution, DB capacity, and recovery.",
+      "Checkpoints are batched by default until completion, a wait, or a retry to cut DB writes; a crash before the batch persists can re-run previously completed actions. Actions can request immediate checkpointing to narrow that window. Because a downstream effect and its checkpoint are not atomic, side effects are at-least-once, so each action must make its own effects idempotent (the example dedups by stable request ID).",
+      "waitUntil hibernates a workflow without holding a thread and survives redeploys; a SignalMethod (e.g. recordReview) lets an API handler or queue consumer feed in external input, with a timer to bound the wait.",
+      "Release includes the core engine, MySQL and SQLite adapters, an admin UI, and WorkflowTest (in-memory runtime with controllable time for exercising waits, signals, retries). Programming model covers signals, queries, retries, Saga-style compensation, and workflow evolution; also ships Skipper State Machine, a Kotlin DSL. Examples cover Java, Kotlin, Spring Boot, and Dropwizard.",
+      "Stated as in production across multiple Airbnb teams (self-reported, no adoption numbers or benchmarks given). Planned work: more storage plugins (Postgres, DynamoDB), plus tooling for workflow evolution and replay debugging; no roadmap dates provided."
+    ],
+    "summary": "Airbnb open-sourced Skipper, an embedded durable workflow engine for the JVM, under Apache 2.0, with code, docs, and runnable examples on GitHub. Unlike workflow systems built around a central orchestration service, Skipper runs inside a service's own replicas, which share a database for workflow state and scheduled work and use leases so a surviving replica can recover a failed one's work. Workflows are expressed as Java or Kotlin classes (Actions do side-effecting work, Workflows describe orchestration), and recovery works by re-executing the workflow method from the top while replaying durably checkpointed action results, which forces workflow code to be deterministic. Checkpoints are batched by default to reduce DB writes, side effects are at-least-once because downstream calls and checkpoints are not atomic, and developers must make actions idempotent and define retry/compensation policies. The release ships the core engine, MySQL and SQLite adapters, an admin UI, a WorkflowTest in-memory runtime, a Kotlin state-machine DSL, and Spring Boot and Dropwizard examples; planned additions include Postgres and DynamoDB storage plugins and better replay-debugging tooling. Airbnb reports Skipper is already used in production by multiple internal teams, but the post provides no benchmarks or adoption figures.",
+    "channels": [
+      "devtools"
+    ],
+    "category": "security",
+    "subcategories": [
+      "vulns"
+    ],
+    "state": "confident",
+    "novelty": "embedded in-process workflow engine, no orchestration cluster needed",
+    "audience": "backend engineers building durable workflows in JVM services",
+    "source_url": "https://airbnb.tech/open-source/skipper-airbnbs-embedded-workflow-engine-is-now-open-source",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://medium.com/airbnb-engineering/skipper-airbnbs-embedded-workflow-engine-is-now-open-source-78dd354f472b?source=rss----53c7c27702d5---4",
+        "points": null,
+        "comments": null,
+        "name": "Airbnb Engineering & Data Science"
+      },
+      {
+        "url": "https://airbnb.tech/open-source/skipper-airbnbs-embedded-workflow-engine-is-now-open-source/",
+        "points": null,
+        "comments": null,
+        "name": "Airbnb Engineering & Data Science"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-10T18:08:34+00:00",
+    "published_at": "2026-12-07T23:01:28.431247+00:00",
+    "curated_at": "2026-12-07T23:01:28.431247+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 724813,
     "story_id": "s_028ff78558509619",
     "title": "Commerce Dept. Chip Inquiry Was Halted After Nvidia Intervention",
