@@ -1,5 +1,53 @@
 [
   {
+    "id": 714627,
+    "story_id": "s_37dc498b6619e3f3",
+    "title": "Firecracker VM Escape: PwnEscape Part 2",
+    "relevance": 8,
+    "score": 4.766,
+    "why": "If you run untrusted tenants in Firecracker microVMs, this chain shows a guest with a host-memory read/write primitive can hijack a vCPU thread's saved registers and run code as root on the host while the VM stays up and SSH-reachable.",
+    "notes": [
+      "The escape is Part 2 of a chain: it assumes the host physical-memory read/write primitive from 'PwnEscape Part 1' already exists and demonstrates only the takeover built on top of it, so the article does not prove the initial foothold. The CVE is written as CVE-2026-99999, a placeholder-style identifier.",
+      "Address discovery runs in four stages: plant a nonce in a guest page and brute-force candidate EPT roots until the walk resolves to the nonce (two candidates, reduced to one); reverse-walk host page tables to recover the host PGD mapping that page; identify the Firecracker ELF via a byte signature in its write(2) wrapper and compute the ASLR load bias; then locate the live vCPU's saved pt_regs frame.",
+      "The pt_regs frame is validated against multiple invariants (syscall identity, ioctl request == KVM_RUN, fd range, RIP at the Firecracker KVM_RUN continuation, stack pointer translatable via the recovered PGD, valid segment/flags, caller return inside Firecracker text) to avoid matching stale stack data.",
+      "Payload sets RIP to Firecracker's write wrapper with RDI=2, RSI pointing to an attacker string on Firecracker's own stack, RDX=8, and a crafted RSP; a serial-port write from the guest triggers the KVM_RUN return. An xor eax,eax; ret gadget zeroes write's return value before resuming the original ioctl continuation, and three saved stack words are restored afterward.",
+      "Demonstrated against Firecracker v1.16.1 on x86-64, host kernel 7.0.0-1011-aws, guest kernel 6.18.44+. Reported result: marker 'N8V23M2\\n' on Firecracker stderr, PID 2936 alive, guest SSH responsive (uptime 1615.72s), stack restored, no kernel errors.",
+      "Caveat stated by the authors: the setup ran Firecracker directly as root with no jailer. Production containment (privilege drop, namespaces, seccomp) would change the post-compromise impact and requires separate assessment; porting the final stage needs re-validating the target binary's code signatures and return path."
+    ],
+    "summary": "PwnEscape Part 2 describes a guest-to-host escape from an AWS Firecracker microVM that achieves root code execution on the host. Building on a host physical-memory primitive from Part 1, the authors locate the running Firecracker instance from inside the guest: they plant a nonce in a guest page, brute-force Extended Page Table roots until the nonce resolves to find the page's host physical address, reverse-walk host page tables to recover the process PGD, identify the Firecracker ELF and its ASLR load bias via a write(2) signature, and then find the saved pt_regs register frame of the vCPU thread blocked in the KVM_RUN ioctl. They overwrite that frame so that when a guest serial-port write forces a return from KVM_RUN, the thread executes write(2, \\\"N8V23M2\\\\n\\\", 8) using Firecracker's own privileges, with a gadget to zero the return value and resume the original path, then restore the modified stack. The demonstration targeted Firecracker v1.16.1 on x86-64 (host kernel 7.0.0-1011-aws, guest 6.18.44+) running as root with no jailer, and reported that Firecracker and guest SSH kept working afterward. The writeup references CVE-2026-99999 and notes that jailer-based production containment would require a separate post-compromise assessment; it ships resolver records, binaries, and a dry-run-capable helper rather than full offensive tooling.",
+    "channels": [
+      "security"
+    ],
+    "category": "security",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "guest-to-host escape via KVM_RUN return-frame hijack in Firecracker",
+    "audience": "security researchers and engineers running microVM-based multi-tenant isolation",
+    "source_url": "https://pwn.ai/blog/firecracker-escape",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://news.ycombinator.com/item?id=50397219",
+        "points": 267,
+        "comments": 115,
+        "name": "Hacker News"
+      },
+      {
+        "url": "https://pwn.ai/blog/firecracker-escape",
+        "points": null,
+        "comments": null,
+        "name": "Hacker News"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-06T19:33:38+00:00",
+    "published_at": "2026-12-09T16:56:11.586862+00:00",
+    "curated_at": "2026-12-09T16:56:11.586862+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 720318,
     "story_id": "s_eca97c545b3ad58f",
     "title": "Ajeya: AI is dramatically accelerating AI research right now",
@@ -311,6 +359,161 @@
     "first_seen": "2026-11-06T05:00:00+00:00",
     "published_at": "2026-12-04T07:21:59.867934+00:00",
     "curated_at": "2026-12-04T07:21:59.867934+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 701372,
+    "story_id": "s_80fdf8d9afff48d2",
+    "title": "OpenSSH Password Authentication Bypass on Alpine Linux (*sshole) – CVE-2026-123158",
+    "relevance": 6,
+    "score": 3.576,
+    "why": "If you run sshd on Alpine or any musl system without PAM, an attacker can log into your password-disabled accounts, including the default Alpine cloud user with passwordless doas, by sending a single oversized password, so patch to 10.6p2 and rebuild images now.",
+    "notes": [
+      "CVE-2026-123158, CVSS 8.1, affects OpenSSH <10.6p2 on musl libc without PAM: Alpine's default openssh-server config, plus OpenWrt, Buildroot, Yocto. Not affected: glibc systems (Debian/Ubuntu/Fedora), PAM-based auth, PasswordAuthentication no, Dropbear, OpenBSD ssh, and accounts whose shadow field is ! rather than *.",
+      "Mechanism is a value collision, not crypto or memory corruption: musl's crypt() rejects inputs over 256 bytes and returns the string '*', the same token /etc/shadow uses to mark an account with no valid password. OpenSSH compares the two '*' values and treats the match as a successful login.",
+      "Exploit sends any password 257-1,024 bytes to an eligible account whose password field is '*'. No credential knowledge, guessing, or repeated attempts; a single request can succeed. Requires at least one other account on the box with a real password, per the trigger conditions.",
+      "On Alpine's official AWS and Azure images the passwordless default 'alpine' user can run doas without a password, so gaining that account yields root. Root on Alpine (since 3.16) and key-only/LDAP users also use '*' and are reachable.",
+      "The bug chain spans a decade: musl's length limit, OpenSSH's 2016 anti-username-enumeration hashing (which may hash using another account's settings), and Alpine's 2022 switch to '*' for key-only accounts. Fix in 10.6p2 rejects stored hashes too short to be valid.",
+      "Reported by Özgün Kültekin of Wakefield; fixes released Nov 5, 2026 and backported across Alpine branches 3.16-3.24 and edge, including unsupported releases. Per the write-up (sshhole.com), it was found by building sshd across glibc/musl and PAM/no-PAM and firing ~17,600 unusual logins; only musl-without-PAM failed. Remediation: apk upgrade then restart sshd (updating the package alone leaves the running server), rebuild images, and grep /var/log/messages for 'Accepted password for' on passwordless accounts."
+    ],
+    "summary": "OX Security and StepSecurity report CVE-2026-123158, an OpenSSH password-authentication bypass on musl libc systems without PAM, with Alpine Linux's default configuration the headline target (CVSS 8.1). The flaw arises from a value collision: musl's crypt() returns the string '*' when a password exceeds 256 bytes, the same marker /etc/shadow uses for accounts with no valid password, and OpenSSH's 2016 anti-enumeration behavior leads it to compare and accept the matching '*'. An attacker submits any 257-1,024 byte password to a password-disabled account (root, key-only, LDAP users, or the default 'alpine' user) and logs in with no credentials; on Alpine's AWS and Azure images the 'alpine' user has passwordless doas, enabling root. glibc distros, PAM-based auth, PasswordAuthentication no, Dropbear, and OpenBSD ssh are unaffected. OpenSSH 10.6p2 fixes it by rejecting stored hashes too short to be valid, and Alpine backported fixes across branches 3.16-3.24 and edge on November 5, 2026. The researcher, Özgün Kültekin of Wakefield, found it via brute-force fuzzing (~17,600 unusual logins against each build combination); the authors argue AI-assisted testing will surface more such edge cases in old code.",
+    "channels": [
+      "security",
+      "devtools"
+    ],
+    "category": "security",
+    "subcategories": [
+      "vulns"
+    ],
+    "state": "confident",
+    "novelty": "decade-old musl/OpenSSH interaction yields auth bypass via oversized password",
+    "audience": "sysadmins and engineers running Alpine/musl-based SSH servers in cloud/container infra",
+    "source_url": "https://ox.security/blog/openssh-authentication-bypass-cve-2026-123158",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://www.ox.security/blog/openssh-authentication-bypass-cve-2026-123158/",
+        "points": null,
+        "comments": null,
+        "name": "OX Security Blog"
+      },
+      {
+        "url": "https://www.stepsecurity.io/blog/cve-2026-123158-sshhole-openssh-musl-password-bypass",
+        "points": null,
+        "comments": null,
+        "name": "StepSecurity Blog"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-05T20:03:48+00:00",
+    "published_at": "2026-12-09T17:11:44.180597+00:00",
+    "curated_at": "2026-12-09T17:11:44.180597+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 727738,
+    "story_id": "s_4b186311bec732d5",
+    "title": "Google claims its new AI software cuts inference latency by over 90% — but there’s a catch",
+    "relevance": 6,
+    "score": 3.577,
+    "why": "If you serve long-context models on Google TPUs, there is now an open-source C++ layer that Google claims drops KV-cache transfer from seconds to ~230ms and plugs into vLLM and SGLang without rebuilding your serving stack.",
+    "notes": [
+      "TPU Sync moves data across accelerator memory, host DRAM, storage, and network using zero-copy transfers and native PjRtBuffer hardware descriptors; Google reports combined host-to-device and device-to-host throughput of 223 GB/s per Ironwood TPU host against the 256 GB/s PCIe Gen5 theoretical ceiling.",
+      "Google's benchmark claims: for the 235B-parameter Qwen3 model, KV-cache transfer went from several seconds to about 230ms, cutting average TTFT 60% at low concurrency; a 480B model saw up to 90%. With 64K-token prefix caching, TTFT fell up to 90%, throughput rose over 50%, P99 inter-token latency dropped 30%. All vendor self-reported, with results depending on cache reuse and network bandwidth.",
+      "Shipped alongside TorchTPU with vLLM and SGLang support, so existing disaggregated-serving stacks run on TPUs without a rewrite; part of Google's push against the CUDA moat.",
+      "Not production-ready: Google warns APIs are still changing and advises pinning to a verified commit or tagged release; support limited to Cloud TPU v7x and v6e with specific JAX and PyTorch versions.",
+      "SemiAnalysis context: external TPU serving previously lacked infrastructure to separate prefill and decode; its InferenceX data still shows Nvidia GB200/GB300 NVL72 ahead on parts of the disaggregated-serving curve, and no direct comparison against a fully tuned TPU v7 setup has been published."
+    ],
+    "summary": "Google's eighth-generation TPU announcement introduced TPU Sync, an open-source C++ framework that moves data between accelerator memory, host DRAM, storage, and the network to attack the KV-cache transfer bottleneck that grows with context length. Using zero-copy transfers and native PjRtBuffer hardware descriptors, Google reports 223 GB/s combined bidirectional throughput per Ironwood TPU host, near the 256 GB/s PCIe Gen5 limit. In Google's own benchmarks, Qwen3-235B KV-cache transfer dropped from several seconds to ~230ms, cutting TTFT 60% at low concurrency and up to 90% on a 480B model; 64K-token prefix caching showed TTFT down up to 90%, throughput up over 50%, and P99 inter-token latency down 30%. It ships with TorchTPU plus vLLM and SGLang support for disaggregated serving without rebuilding the stack, but is not production-ready: APIs are still changing, and support is limited to Cloud TPU v7x and v6e with specific JAX/PyTorch versions. Per SemiAnalysis, Nvidia's GB200/GB300 NVL72 still lead on parts of the disaggregated-serving curve, and no direct comparison with a fully tuned TPU v7 setup has been published.",
+    "channels": [
+      "ai",
+      "hardware",
+      "devtools"
+    ],
+    "category": "ai",
+    "subcategories": [
+      "apps"
+    ],
+    "state": "confident",
+    "novelty": "open-source TPU memory-transfer layer targeting KV-cache bottlenecks",
+    "audience": "infra engineers serving large-context LLMs on TPUs",
+    "source_url": "https://thenewstack.io/google-tpu-sync-inference",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://thenewstack.io/google-tpu-sync-inference/",
+        "points": null,
+        "comments": null,
+        "name": "The New Stack"
+      },
+      {
+        "url": "https://thenewstack.io/google-tpu-sync-inference/",
+        "points": null,
+        "comments": null,
+        "name": "The New Stack"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-09T18:40:01+00:00",
+    "published_at": "2026-12-09T16:40:58.707014+00:00",
+    "curated_at": "2026-12-09T16:40:58.707014+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 727606,
+    "story_id": "s_74f7782e2281cec0",
+    "title": "Computational Chemistry Unlocked: A Record-Breaking Dataset to Train AI Models has Launched",
+    "relevance": 6,
+    "score": 3.577,
+    "why": "Anyone building machine-learned interatomic potentials now has a public DFT training set 10x larger than any prior one, plus a pretrained universal model and ranked benchmarks, so molecular simulations claiming DFT accuracy no longer require running DFT.",
+    "notes": [
+      "OMol25 holds more than 100 million 3D molecular snapshots with properties computed by density functional theory (DFT); it was co-led by Meta's FAIR lab and DOE's Lawrence Berkeley National Laboratory, with contributors from six universities, two companies, and two national labs.",
+      "Configurations run up to 350 atoms (vs 20-30 average in prior datasets) and span most of the periodic table including heavy elements and metals, with three new focus areas: biomolecules, electrolytes, and metal complexes; new content is three-quarters of the set. Polymers are absent and deferred to a planned Open Polymer project.",
+      "Production cost a self-reported 6 billion CPU hours, over 10x any previous dataset (stated as 50+ years on 1,000 laptops), run on Meta's global compute during idle overnight periods.",
+      "MLIPs trained on DFT data are claimed to predict at DFT-level accuracy roughly 10,000x faster while running on standard hardware; this is the stated rationale, not a benchmarked result in the article.",
+      "Released alongside an open-access 'universal' MLIP (trained on OMol25 plus FAIR datasets released since 2020) and public, ranked evaluation benchmarks; team lead Blau notes researchers are 'rightfully skeptical' of ML tools for bond-breaking, variable charge, and spin chemistry.",
+      "No methodology, accuracy numbers, licensing terms, or DFT functional details are given in this press release; relevance was scored 6/10 by the editor and 3.6/10 deterministically."
+    ],
+    "summary": "Open Molecules 2025 (OMol25), co-led by Meta's FAIR lab and Lawrence Berkeley National Laboratory, is a released dataset of more than 100 million 3D molecular snapshots with DFT-computed properties, positioned as the largest and most chemically diverse training set for machine-learned interatomic potentials (MLIPs). Its configurations reach 350 atoms and cover most of the periodic table, including heavy elements and metals, across biomolecules, electrolytes, and metal complexes; polymers are excluded and left to a future Open Polymer project. The dataset is reported to have cost 6 billion CPU hours, over 10x any prior dataset, run on Meta's global compute during idle periods. It ships with an open-access 'universal' MLIP trained on OMol25 and earlier FAIR datasets, plus public ranked evaluation benchmarks meant to build trust in ML models for reactive chemistry. The stated motivation is that MLIPs can approximate DFT accuracy about 10,000x faster on commodity hardware; the article is a lab press release and provides no accuracy figures, methodology, or licensing details.",
+    "channels": [
+      "ai",
+      "ml-research",
+      "science"
+    ],
+    "category": "research",
+    "subcategories": [
+      "ml",
+      "science"
+    ],
+    "state": "confident",
+    "novelty": "largest-ever DFT dataset for training interatomic potential ML models",
+    "audience": "ML researchers and computational chemists building interatomic potentials",
+    "source_url": "https://cs.lbl.gov/news-and-events/news/2025/computational-chemistry-unlocked-a-record-breaking-dataset-to-train-ai-models-has-launched",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://cs.lbl.gov/news-and-events/news/2025/computational-chemistry-unlocked-a-record-breaking-dataset-to-train-ai-models-has-launched/",
+        "points": null,
+        "comments": null,
+        "name": "NERSC / LBNL Computing Sciences News"
+      },
+      {
+        "url": "https://cs.lbl.gov/news-and-events/news/2025/computational-chemistry-unlocked-a-record-breaking-dataset-to-train-ai-models-has-launched/",
+        "points": null,
+        "comments": null,
+        "name": "NERSC / LBNL Computing Sciences News"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2025-05-21T23:18:40+00:00",
+    "published_at": "2026-12-09T16:08:46.779440+00:00",
+    "curated_at": "2026-12-09T16:08:46.779440+00:00",
     "model": "claude-opus-4-8"
   },
   {
