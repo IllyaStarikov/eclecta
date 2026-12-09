@@ -314,6 +314,106 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 741717,
+    "story_id": "s_d4d9878f82916530",
+    "title": "AWS Emulator and the engineer's job when agents write the code",
+    "relevance": 6,
+    "score": 3.661,
+    "why": "AWS now ships a free, offline, public-domain local clone of 200+ of its services, so coding agents can run their write-run-check loop against AWS-like infrastructure on your own machine instead of burning real cloud calls.",
+    "notes": [
+      "AWS Emulator is released under CC0 (public domain), runs free and offline locally, and was built from more than 400 API models covering more than 200 services; the full commit history, agent-filed issues, and a 'things-that-do-not-work' folder of known fidelity gaps are public on GitHub.",
+      "All of the emulator's code was written and tested by agents working from Smithy API models (AWS's service-description format) and 'fidelity tests' derived from those models: agents first correct each test until it passes against real AWS, recording true behavior, then build the emulator until it passes the same test; a failing test marks an emulator gap.",
+      "Reported origin: Matt Goldberg (Senior Principal Engineer, AWS Developer Tools) prototyped SQS alone; one prompt to the Kiro agent returned a passable SQS emulator in about 15 minutes. Every change passes a 'merge gate' of automated checks, including multiple security agents doing adversarial reviews and deterministic checks blocking agents from editing off-limits code. These are AWS's self-reported figures.",
+      "Framing argument (Swami Sivasubramanian, with intro by Werner Vogels): hand-built test environments do not scale to 200+ services at agent development speed; the engineer's job shifts to writing specs, tests, and merge gates that decide when agent work is correct, not writing the code.",
+      "Historical anchor: 'Alf', a c.2004 Paxos-based distributed lock service (now underlying S3, DynamoDB and others), was made correct via in-JVM network/fault simulation plus TLA+ formal reasoning before hitting real servers; real-world testing still surfaced different bugs a simulation could not.",
+      "Anecdote offered as evidence: Sivasubramanian says rebuilding Alf's replication engine with Kiro failed over four supervised nights because the agent had no way to check its results; once given a spec and test environment, the rebuild took about two hours (the original took roughly four months)."
+    ],
+    "summary": "AWS Emulator, launched alongside this guest post by Swami Sivasubramanian (introduced by Werner Vogels), gives coding agents a local, offline copy of 200+ AWS services to test against. All of its code was written and tested by agents working from Smithy public API models and end-to-end 'fidelity tests': agents calibrate each test against real AWS to record actual behavior, then build the emulator until it passes, with gaps surfaced by failing tests. Changes pass a merge gate of automated checks, including several security agents running adversarial reviews and deterministic guards against out-of-scope edits; the code is CC0 and the repo exposes full commit history plus a 'things-that-do-not-work' folder of known fidelity gaps. The piece connects this to 'Alf', AWS's c.2004 Paxos-based lock service (behind S3 and DynamoDB), which was verified via in-JVM fault simulation and TLA+. Its thesis: when agents write and self-check code inside an infrastructure loop, the engineer's role becomes designing the specs, tests, and merge gates that define correctness. Performance and productivity figures are AWS's own, self-reported anecdotes rather than independently benchmarked results.",
+    "channels": [
+      "ai",
+      "devtools"
+    ],
+    "category": "ai",
+    "subcategories": [
+      "agents"
+    ],
+    "state": "confident",
+    "novelty": "AWS launches agent-buildable local emulators for 200+ AWS services",
+    "audience": "engineers building AI coding agents that interact with cloud APIs",
+    "source_url": "https://allthingsdistributed.com/2026/11/aws-emulator-and-the-engineers-job-when-agents-write-the-code.html",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://www.allthingsdistributed.com/2026/11/aws-emulator-and-the-engineers-job-when-agents-write-the-code.html?utm_campaign=inbound&utm_source=rss",
+        "points": null,
+        "comments": null,
+        "name": "All Things Distributed (Werner Vogels)"
+      },
+      {
+        "url": "https://www.allthingsdistributed.com/2026/11/aws-emulator-and-the-engineers-job-when-agents-write-the-code.html?utm_campaign=inbound&utm_source=rss",
+        "points": null,
+        "comments": null,
+        "name": "All Things Distributed (Werner Vogels)"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-11T14:30:00+00:00",
+    "published_at": "2026-12-09T07:04:41.807345+00:00",
+    "curated_at": "2026-12-09T07:04:41.807345+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 664293,
+    "story_id": "s_5a3493faa11bb178",
+    "title": "Multi-Token Prediction Done Right",
+    "relevance": 6,
+    "score": 3.666,
+    "why": "If you train with multi-token prediction, a one-line change claims lower next-token perplexity and faster speculative decoding at every scale from 167M to 1.2B params, with no added parameters or measurable overhead.",
+    "notes": [
+      "The paper decomposes the standard MTP cross-entropy gradient exactly into two parts: a KL self-distillation term that pulls each MTP head toward the model's own next-token-prediction distribution (which the authors say also helps speculative decoding), and a residual with low signal-to-noise ratio that buries the useful signal and, per the paper, grows more harmful with scale.",
+      "The fix is a 'KL gradient-recovery trick': when two distributions share a linear output head, the KL-divergence gradient can be recovered by combining their cross-entropy gradients via straight-through gradient routing. This avoids vocabulary-sized logit matrices and stays compatible with standard fused cross-entropy kernels, unlike minimizing KL directly.",
+      "Soft-MTP, the resulting method, is described as a one-line code change that reuses existing NTP and MTP cross-entropy computations, adds no parameters, incurs no measurable overhead, and supports both DeepSeek-style and Meta-style MTP.",
+      "Self-reported results (167M to 1.2B params): lower NTP perplexity, faster speculative decoding, and higher zero-shot accuracy at every scale; lower MTP perplexity only from 689M onward; stronger math and code reasoning after fine-tuning at 1.2B.",
+      "The authors claim Soft-MTP matches or exceeds direct KL-divergence minimization on most metrics while avoiding its compute cost; code is released.",
+      "Caveats: all numbers are from the authors' own experiments capped at 1.2B parameters, with no independent replication and no reported comparison against frontier-scale MTP setups."
+    ],
+    "summary": "The paper argues that standard Multi-Token Prediction (MTP) training is hurt by a flaw in its gradient. The authors show the MTP cross-entropy gradient decomposes exactly into a KL self-distillation term (pulling each MTP head toward the model's own next-token distribution) and a low-signal-to-noise residual that interferes with both next-token and multi-token learning, worsening with scale. They propose a KL gradient-recovery trick that recovers the exact KL gradient from combined cross-entropy gradients via straight-through routing, without vocab-sized logit matrices and compatible with fused CE kernels. The resulting method, Soft-MTP, is a one-line change that backpropagates only the KL signal, adds no parameters, has no measurable overhead, and supports both DeepSeek- and Meta-style MTP. Across 167M to 1.2B parameters the authors report lower NTP perplexity, faster speculative decoding, and higher zero-shot accuracy at every scale, lower MTP perplexity from 689M on, and better math/code reasoning after fine-tuning at 1.2B. All results are self-reported at sub-frontier scale; the authors release code and claim Soft-MTP matches or exceeds direct KL minimization at lower compute cost.",
+    "channels": [
+      "ai",
+      "ml-research"
+    ],
+    "category": "ai",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "decomposes MTP gradient to isolate noisy residual, fixes via gradient-routing trick",
+    "audience": "LLM pretraining researchers/engineers tuning speculative decoding and MTP heads",
+    "source_url": "https://arxiv.org/abs/2610.38331",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://huggingface.co/papers/2610.38331",
+        "points": 19,
+        "comments": null,
+        "name": "Hugging Face Daily Papers"
+      },
+      {
+        "url": "https://news.ycombinator.com/item?id=50362187",
+        "points": 3,
+        "comments": 2,
+        "name": "Hacker News"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-10-27T20:00:00.000Z",
+    "published_at": "2026-12-09T06:47:56.239804+00:00",
+    "curated_at": "2026-12-09T06:47:56.239804+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 725729,
     "story_id": "s_3ce55f20d6c1d423",
     "title": "Claude Code is accidentally exposing secrets all over GitHub",
