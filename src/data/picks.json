@@ -413,6 +413,153 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 730741,
+    "story_id": "s_c746d3cb08e584a5",
+    "title": "Detent: Batch-Invariant LLM Serving and RL Rollouts at Near-Stock Speed",
+    "relevance": 6,
+    "score": 3.526,
+    "why": "Bit-exact LLM outputs across varying batches, the prerequisite for reproducible evals and on-policy RL, now cost 4-17% latency instead of the 1.67-10.3x tax that existing deterministic modes charge.",
+    "notes": [
+      "The failure that breaks determinism is kernel selection, not the kernels: engines pick a kernel and its parameters based on batch state, and two kernels summing the same values round differently; Detent models selection as a program and fixes the fewest batch-dependent values it reads, tuning them per workload before deployment.",
+      "Reported serving overhead is 1.04-1.17x Stock latency per output token (engines in standard settings), compared with 1.67-10.3x for the engines' built-in deterministic modes, on multi-GPU Llama-3.1-70B and Qwen3-30B-A3B in vLLM and SGLang.",
+      "In SGLang, Detent matches the GSM8K accuracy of SGLang's own deterministic mode; coverage spans multiple engines, GPU generations, tensor-parallel degrees, and both dense and MoE models.",
+      "For RL: seeded rollouts of models up to Llama-3.1-70B replay bit for bit under different batches and cache splits, a trainer on the same kernels and values matches every rollout logprob bit for bit at 1.03x Stock rollout time per token, and BF16 GRPO stays stable where Stock's run collapses.",
+      "Numbers are self-reported by the authors; the abstract gives no hardware details, variance, or methodology beyond the named models, engines, and GSM8K, and the arXiv ID (2611.10611) and 2026-11 date are forward-dated."
+    ],
+    "summary": "Detent is a system for making LLM inference engines batch-invariant, so a request produces the same output bits regardless of which requests share its batch, a requirement for reproducible evaluation, verifiable inference, and on-policy RL. The authors argue that most fast kernels are already batch-invariant individually; nondeterminism comes from kernel selection, where the engine chooses a kernel and parameters from batch-dependent state and two kernels can round the same sum differently. Detent expresses kernel selection as a program, finds the minimal set of batch-dependent values that must be fixed, and tunes them per workload before deployment, avoiding the single-conservative-kernel-per-operator approach that existing deterministic modes use. On multi-GPU Llama-3.1-70B and Qwen3-30B-A3B in vLLM and SGLang, it reports 1.04-1.17x Stock latency per output token versus 1.67-10.3x for the deterministic modes, and matches SGLang's deterministic-mode GSM8K accuracy. For RL, seeded rollouts up to Llama-3.1-70B replay bit for bit across batches and cache splits, a trainer matches rollout logprobs bit for bit at 1.03x Stock rollout time, and BF16 GRPO stays stable where Stock collapses. All figures are self-reported in the abstract with no methodology, hardware, or variance detail provided.",
+    "channels": [
+      "ai",
+      "ml-research",
+      "devtools"
+    ],
+    "category": "ai",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "fixes only batch-dependent kernel-selection values, not whole kernels",
+    "audience": "LLM infra/serving engineers and RL researchers needing reproducible rollouts",
+    "source_url": "https://arxiv.org/abs/2611.10611",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://arxiv.org/abs/2611.10611",
+        "points": null,
+        "comments": null,
+        "name": "arXiv cs.LG"
+      },
+      {
+        "url": "https://arxiv.org/abs/2611.10611",
+        "points": null,
+        "comments": null,
+        "name": "arXiv cs.DC"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-10T05:00:00+00:00",
+    "published_at": "2026-12-10T00:45:28.638879+00:00",
+    "curated_at": "2026-12-10T00:45:28.638879+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 722484,
+    "story_id": "s_7d3363baafd8d33e",
+    "title": "Copies Are Not Confirmations: How News Duplication Fools LLM Judges and Continual Learners",
+    "relevance": 6,
+    "score": 3.528,
+    "why": "If you build retrieval or continual-learning pipelines that use an LLM to adjudicate claims, feeding it three syndicated copies of the same wire story can push a small judge's acceptance of outright lies from 0.06 to 0.71, so counting corroborating reports is an exploitable bug, not a signal.",
+    "notes": [
+      "Across 200,000 English CC-News articles, a MinHash near-copy detector links 18.9% of articles to a near-copy from another outlet (precision 0.97 after boilerplate removal); it catches 92% of edited reprints but zero of the LLM rewrites produced by phi4, Llama 3.2, or Gemini 2.5 Flash.",
+      "Shown three identical reprints of a claim about an unknown person instead of one report, Llama 3.2 3B's accepted-lie rate rose 0.06 to 0.71 and phi4 14B's rose 0.21 to 0.90, and both ignored an explicit note that the reports came from one source; Gemini 2.5 Flash already believed a single report, while Gemini 2.5 Pro followed provenance notes and tables.",
+      "In a simulated continual-learning stream, showing the judge one report per detected duplicate chain cut accepted copied lies by 0.10 to 0.24 across four judges, at a mean cost of no more than 4.2 percentage points of accepted truths.",
+      "Against reworded copies, counting named entities present in an earlier look-alike but absent from a candidate separates LLM rewrites from 100 labelled independent reports of the same event with AUC 0.98-0.99 (one false flag); plain entity overlap matches it, TF-IDF and a current embedding model come close, but the test catches few natural same-source derivatives.",
+      "Using the miss patterns of generated rewrite networks, the entity test cut reworded-copy lies accepted from 0.67 to 0.20, rising to 0.40 when the rewriter invents new details.",
+      "Authors state that counting reports or chains alone is not a reliable defence, that the effect of provenance information depends on the judge, and that colluding or independently coordinated sources remain an open problem; code and labels are released."
+    ],
+    "summary": "This arXiv paper tests whether LLM judges and continual learners mistake duplicate news (wire stories, syndicated features, press releases, intra-group reprints) for independent confirmation of a claim. A MinHash detector run on 200,000 English CC-News articles links 18.9% to a near-copy from another outlet (precision 0.97 after boilerplate removal), catching 92% of edited reprints but none of the LLM paraphrases from phi4, Llama 3.2, or Gemini 2.5 Flash. When shown three identical reprints instead of one, Llama 3.2 3B raised its accepted-lie rate from 0.06 to 0.71 and phi4 14B from 0.21 to 0.90, both ignoring a single-source note; Gemini 2.5 Flash already overtrusted a single report, while Gemini 2.5 Pro used provenance notes and tables correctly. Deduplicating to one report per detected chain in a simulated stream cut accepted copied lies by 0.10-0.24 across four judges at no more than 4.2 points of accepted truths, and a named-entity-absence test separated LLM rewrites from independent reports at AUC 0.98-0.99, cutting reworded-copy lies accepted from 0.67 to 0.20. The authors conclude that counting reports or chains is not a reliable defence, provenance helps only some judges, and colluding sources remain unsolved; code and labels are released.",
+    "channels": [
+      "ai",
+      "ml-research"
+    ],
+    "category": "ai",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "quantifies LLM judges mistaking duplicate news for independent confirmation",
+    "audience": "researchers/engineers building LLM fact-checking, RAG, or continual-learning pipelines",
+    "source_url": "https://arxiv.org/abs/2611.09203",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://arxiv.org/abs/2611.09203",
+        "points": null,
+        "comments": null,
+        "name": "arXiv cs.CL"
+      },
+      {
+        "url": "https://arxiv.org/abs/2611.09203",
+        "points": null,
+        "comments": null,
+        "name": "arXiv cs.LG"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-09T05:00:00+00:00",
+    "published_at": "2026-12-09T23:55:21.303290+00:00",
+    "curated_at": "2026-12-09T23:55:21.303290+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 574056,
+    "story_id": "s_2c867a2178f5202f",
+    "title": "Same Request, Different Answer: Quantization Amplifies Cache-Induced Divergence in LLM Serving",
+    "relevance": 6,
+    "score": 3.528,
+    "why": "If you serve LLMs with prefix/KV-cache reuse on by default, identical requests return different tokens, and the effect gets worse at lower bit-widths, with four-bit Qwen2.5-7B diverging in 82.5% of episodes.",
+    "notes": [
+      "Setup holds model, decoding, seed, and request order fixed at batch size one, then runs an 80-episode multi-turn agentic tool-use workload with prefix reuse on vs off across two engines and four weight formats. With reuse off, all ten configurations reproduced every token and log-probability exactly.",
+      "With reuse on, cache-hit and recompute paths diverge on both engines. For Qwen2.5-7B GGUF across ten independent server histories, path divergence rose from 37.4% of episodes at 16-bit to 82.5% at four-bit. Near-tie decisions became only ~1.2x as common, but the cache-path change in top-two margins grew 4.9-fold from 16-bit to three-bit.",
+      "Serving four-bit weights through 16-bit kernels left divergence indistinguishable from 16-bit, placing the amplification in the quantized execution path rather than the weights themselves.",
+      "At Q4_K_M, run-to-run divergence came mainly from the engine's server-level prompt cache: canonical episode order moved divergence by 37.5 points, and the default spanned 20.0 to 28.7 percent across five random orders. Restoring cache state made each path reproduce exactly, though the two paths still differed from each other.",
+      "Root cause stated plainly: cache state is absent from the request and not reset by default, so cached serving is irreproducible in the tested stacks. A single-turn bridge shows path divergence reaching task outcomes with no detectable net change in accuracy.",
+      "Scope caveats: batch size one, two serving engines, Qwen2.5-7B, GGUF weight formats; one engine named via redacted URLs in the abstract text. Authors release the harness, logs, and analysis pipeline. Vendor-independent, self-reported measurements."
+    ],
+    "summary": "The paper measures how key-value prefix cache reuse, enabled by default in major open-source serving stacks, breaks reproducibility of LLM outputs. Holding model, decoding, seed, and request order fixed at batch size one, the authors ran an 80-episode agentic tool-use workload with prefix reuse on and off across two engines and four weight formats. With reuse off, all ten configurations reproduced every token and log-probability; with it on, cache-hit and recompute paths diverged on both engines. For Qwen2.5-7B GGUF across ten server histories, path divergence climbed from 37.4% of episodes at 16-bit to 82.5% at four-bit, and the cache-path change in top-two logit margins grew 4.9-fold from 16-bit to three-bit; running four-bit weights through 16-bit kernels left divergence unchanged, isolating the effect to the quantized execution path. At Q4_K_M the engine's server-level prompt cache drove run-to-run divergence (up to 37.5 points by episode order; 20.0 to 28.7 percent across five random orders), and restoring cache state made each path reproduce exactly while the two paths still differed. The authors conclude cached serving is irreproducible because cache state is absent from the request and not reset by default, show a single-turn case where path divergence reaches task outcomes without a detectable net accuracy change, and release their harness, logs, and analysis pipeline.",
+    "channels": [
+      "ai",
+      "devtools"
+    ],
+    "category": "ai",
+    "subcategories": [],
+    "state": "confident",
+    "novelty": "quantifies KV-cache reuse breaking reproducibility, worsened by quantization",
+    "audience": "engineers running self-hosted LLM inference stacks (vLLM, llama.cpp/GGUF)",
+    "source_url": "https://arxiv.org/abs/2609.04748",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://arxiv.org/abs/2609.04748",
+        "points": null,
+        "comments": null,
+        "name": "arXiv cs.SE"
+      },
+      {
+        "url": "https://arxiv.org/abs/2609.04748",
+        "points": null,
+        "comments": null,
+        "name": "arXiv cs.DC"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-10-14T04:00:00+00:00",
+    "published_at": "2026-12-09T23:23:10.938006+00:00",
+    "curated_at": "2026-12-09T23:23:10.938006+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 739088,
     "story_id": "s_960fc5c6f04e5f5d",
     "title": "Decode Token Parallelism: Memory-Efficient Distributed Attention Parallelism for Scalable LLM Decoding",
