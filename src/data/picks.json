@@ -413,6 +413,103 @@
     "model": "claude-opus-4-8"
   },
   {
+    "id": 727666,
+    "story_id": "s_6b9bba20a2e0150a",
+    "title": "Supply chain attack on Qubole customers",
+    "relevance": 6,
+    "score": 3.507,
+    "why": "Every dormant cross-account IAM role you granted a dead vendor is a live door: here one stolen Qubole key let an attacker assume trusted roles in roughly a second each and read ~100 secrets in 7 minutes across dozens of AWS accounts, with logs showing only \"Qubole.\"",
+    "notes": [
+      "The access path was legitimate by design: companies set up Qubole integrations per AWS guidance, including an ExternalId check, and the attacker presented the correct ExternalId every time, so AWS attributed the sessions to Qubole; Sentra says a network restriction limiting the role to Qubole's published IPs would have blocked every login, since all traffic came from a rented OVH server and Mullvad VPN with zero genuine Qubole activity in the window.",
+      "The roles had been dormant since spring and belonged to a vendor several victims had stopped using, yet still could read nearly all targeted data; Sentra claims it had flagged one Qubole role as unused-but-sensitive before the attack.",
+      "Credential theft spanned four stores: bulk pulls from Secrets Manager (source-control, IdP, CI, database creds, plus Qubole's own tokens/ExternalIds), decrypted SSM Parameter Store values, Lambda environment variables, and EC2 user-data startup scripts; ~100 passwords/keys in 7 minutes, zero write actions.",
+      "Attribution of what was actually exfiltrated came from three log sources: per-file decryption events for encrypted objects (default-encrypted files leave no trail, so true totals are likely higher), secrets-read records, and S3 access logs where enabled (millions of files across one company's accounts).",
+      "Sentra reported the campaign to Wiz, which investigated jointly with Wiz and Mandiant; Wiz published the technical writeup and IoCs as 'Trusted by Default: Qubole Cross-Account Access Abused in the Wild.' This Sentra post is a vendor blog that doubles as product marketing for its Data Security Platform and ends with a demo pitch; the hard numbers and self-reported detection timeline are Sentra's claims, not independently verified here.",
+      "Prescribed controls: remove trust for unused integrations rather than monitor them, scope each vendor role to only documented data and published network ranges (zero trust), and use data detection and response to baseline each identity's normal behavior; breach-notification deadlines as short as 72 hours are cited as the reason pre-classified data context matters."
+    ],
+    "summary": "Sentra, a data-security vendor, describes a supply chain campaign in which an attacker obtained credentials for big-data platform Qubole and used standing AWS cross-account trust to pull data from more than a dozen Qubole customers without breaching any of them directly. The integrations were configured per AWS best practice, including an ExternalId check that the attacker presented correctly every time, so CloudTrail attributed activity to Qubole even though all traffic came from a rented OVH server and Mullvad VPN rather than Qubole's network. The roles were dormant since spring and often belonged to vendors the victims no longer used, yet retained broad read access; the attacker assumed each role in about a second, read roughly 100 secrets in 7 minutes from Secrets Manager, SSM Parameter Store, Lambda env vars, and EC2 user data, and performed zero write actions. Sentra says it traced the breach within a day by matching file content (not names) back to source S3 buckets, narrowing to external identities, and comparing each one's activity against its historical baseline, where Qubole stood out. Exfiltration scope was reconstructed from encryption-unlock logs, secrets-read records, and S3 access logs, with the caveat that default-encrypted files leave no trail so real totals are likely higher. The post is a vendor writeup that also markets Sentra's platform; Wiz published the fuller technical research and IoCs after a joint investigation with Wiz and Mandiant.",
+    "channels": [
+      "security"
+    ],
+    "category": "security",
+    "subcategories": [
+      "supplychain"
+    ],
+    "state": "confident",
+    "novelty": "vendor key reuse let attacker traverse dozens of AWS cross-account trusts in seconds",
+    "audience": "security engineers managing cloud IAM/vendor trust and third-party risk",
+    "source_url": "https://sentra.io/blog/breaches/inside-the-qubole-supply-chain-attack",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://news.ycombinator.com/item?id=50432147",
+        "points": 4,
+        "comments": 0,
+        "name": "Hacker News"
+      }
+    ],
+    "sources_count": 1,
+    "first_seen": "2026-11-09T21:07:26+00:00",
+    "published_at": "2026-12-10T01:34:00.900701+00:00",
+    "curated_at": "2026-12-10T01:34:00.900701+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
+    "id": 730501,
+    "story_id": "s_c18027ae8b9276ce",
+    "title": "InfraRSI: Harnessing Recursive Self-Improvement for Training Infrastructure",
+    "relevance": 6,
+    "score": 3.519,
+    "why": "An agentic tuner reports lifting mean Model FLOPs Utilization from 17.4% to 30.0% on dense and MoE LLM training jobs, which, if it holds outside the paper's own four workloads, directly cuts the cost of every large training run.",
+    "notes": [
+      "Targets distributed LLM training, where single edits to launch settings, operator kernels, or communication schedules hit OOM boundaries, compiler conflicts, measurement jitter, or silent numerical drift; standard kernel-level RSI does not cover this coupled surface.",
+      "Five-stage harness: init locks editable scope and a fixed task contract over workload, loss, and timing invariants to block reward hacking; doctor profiles baseline phases and calibrates cluster noise; run co-optimizes launch knobs and code patches and re-verifies top candidates against baseline; report and apply audit source paths, track failed-trial costs, and commit promoted changes.",
+      "Instead of greedy stepping from one incumbent, it starts from diverse experience-seeded configs and fits global execution-time and censored peak-memory models across all trials, including OOMs, to price per-setting memory cost and pair memory-hungry optimizations with memory savers.",
+      "Self-reported results: up to 2.75x speedup and mean MFU from 17.4% to 30.0% across four single- and multi-node dense and MoE workloads, claimed to beat existing tuners and coding agents; no methodology, baseline tuner names, or hardware details are given in the abstract.",
+      "Keeps a cross-hardware experience bank to transfer tuning knowledge across GPUs, forming what the authors call a two-level RSI loop: revising LLM priors online within runs and distilling experience across clusters.",
+      "Evidence base is narrow (four workloads) and all numbers are from the paper itself; the claim of outperforming prior tuners rests on benchmarks not detailed in the abstract."
+    ],
+    "summary": "InfraRSI is an agentic harness that applies recursive self-improvement to distributed LLM training infrastructure rather than to isolated kernel or algorithm synthesis. It runs a five-stage workflow (init, doctor, run, report, apply) in which init locks editable scope and a fixed task contract over workload, loss, and timing invariants to prevent reward hacking, doctor calibrates cluster noise, and run co-optimizes launch knobs and code patches before re-verifying candidates against a baseline. Instead of greedy single-incumbent search, it seeds from diverse prior configurations and fits global execution-time and censored peak-memory models across all trials, including OOM cases, to price per-setting memory cost and combine memory-hungry optimizations with savers. The authors report up to 2.75x speedup and a mean Model FLOPs Utilization increase from 17.4% to 30.0% across four single- and multi-node dense and MoE workloads, claiming it beats existing tuners and coding agents while transferring tuning experience across GPUs via a cross-hardware experience bank. These results are self-reported over a small workload set, and the abstract omits baselines, hardware, and methodology.",
+    "channels": [
+      "ai",
+      "ml-research",
+      "devtools",
+      "hardware"
+    ],
+    "category": "software",
+    "subcategories": [
+      "infra"
+    ],
+    "state": "confident",
+    "novelty": "agentic RSI loop auto-tunes distributed training configs, not just kernels",
+    "audience": "ML infra/platform engineers tuning large-scale distributed training",
+    "source_url": "https://arxiv.org/abs/2611.11558",
+    "read_kind": "publication-free",
+    "free_link": null,
+    "paywalled": false,
+    "surfaces": [
+      {
+        "url": "https://huggingface.co/papers/2611.11558",
+        "points": 27,
+        "comments": null,
+        "name": "Hugging Face Daily Papers"
+      },
+      {
+        "url": "https://arxiv.org/abs/2611.11558",
+        "points": null,
+        "comments": null,
+        "name": "arXiv cs.AI"
+      }
+    ],
+    "sources_count": 2,
+    "first_seen": "2026-11-08T13:59:37.000Z",
+    "published_at": "2026-12-10T01:02:24.380216+00:00",
+    "curated_at": "2026-12-10T01:02:24.380216+00:00",
+    "model": "claude-opus-4-8"
+  },
+  {
     "id": 730741,
     "story_id": "s_c746d3cb08e584a5",
     "title": "Detent: Batch-Invariant LLM Serving and RL Rollouts at Near-Stock Speed",
