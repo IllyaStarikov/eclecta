@@ -193,54 +193,5 @@
     "published_at": "2026-12-09T23:55:21.303290+00:00",
     "curated_at": "2026-12-09T23:55:21.303290+00:00",
     "model": "claude-opus-4-8"
-  },
-  {
-    "id": 574056,
-    "story_id": "s_2c867a2178f5202f",
-    "title": "Same Request, Different Answer: Quantization Amplifies Cache-Induced Divergence in LLM Serving",
-    "relevance": 6,
-    "score": 3.528,
-    "why": "If you serve LLMs with prefix/KV-cache reuse on by default, identical requests return different tokens, and the effect gets worse at lower bit-widths, with four-bit Qwen2.5-7B diverging in 82.5% of episodes.",
-    "notes": [
-      "Setup holds model, decoding, seed, and request order fixed at batch size one, then runs an 80-episode multi-turn agentic tool-use workload with prefix reuse on vs off across two engines and four weight formats. With reuse off, all ten configurations reproduced every token and log-probability exactly.",
-      "With reuse on, cache-hit and recompute paths diverge on both engines. For Qwen2.5-7B GGUF across ten independent server histories, path divergence rose from 37.4% of episodes at 16-bit to 82.5% at four-bit. Near-tie decisions became only ~1.2x as common, but the cache-path change in top-two margins grew 4.9-fold from 16-bit to three-bit.",
-      "Serving four-bit weights through 16-bit kernels left divergence indistinguishable from 16-bit, placing the amplification in the quantized execution path rather than the weights themselves.",
-      "At Q4_K_M, run-to-run divergence came mainly from the engine's server-level prompt cache: canonical episode order moved divergence by 37.5 points, and the default spanned 20.0 to 28.7 percent across five random orders. Restoring cache state made each path reproduce exactly, though the two paths still differed from each other.",
-      "Root cause stated plainly: cache state is absent from the request and not reset by default, so cached serving is irreproducible in the tested stacks. A single-turn bridge shows path divergence reaching task outcomes with no detectable net change in accuracy.",
-      "Scope caveats: batch size one, two serving engines, Qwen2.5-7B, GGUF weight formats; one engine named via redacted URLs in the abstract text. Authors release the harness, logs, and analysis pipeline. Vendor-independent, self-reported measurements."
-    ],
-    "summary": "The paper measures how key-value prefix cache reuse, enabled by default in major open-source serving stacks, breaks reproducibility of LLM outputs. Holding model, decoding, seed, and request order fixed at batch size one, the authors ran an 80-episode agentic tool-use workload with prefix reuse on and off across two engines and four weight formats. With reuse off, all ten configurations reproduced every token and log-probability; with it on, cache-hit and recompute paths diverged on both engines. For Qwen2.5-7B GGUF across ten server histories, path divergence climbed from 37.4% of episodes at 16-bit to 82.5% at four-bit, and the cache-path change in top-two logit margins grew 4.9-fold from 16-bit to three-bit; running four-bit weights through 16-bit kernels left divergence unchanged, isolating the effect to the quantized execution path. At Q4_K_M the engine's server-level prompt cache drove run-to-run divergence (up to 37.5 points by episode order; 20.0 to 28.7 percent across five random orders), and restoring cache state made each path reproduce exactly while the two paths still differed. The authors conclude cached serving is irreproducible because cache state is absent from the request and not reset by default, show a single-turn case where path divergence reaches task outcomes without a detectable net accuracy change, and release their harness, logs, and analysis pipeline.",
-    "channels": [
-      "ai",
-      "devtools"
-    ],
-    "category": "ai",
-    "subcategories": [],
-    "state": "confident",
-    "novelty": "quantifies KV-cache reuse breaking reproducibility, worsened by quantization",
-    "audience": "engineers running self-hosted LLM inference stacks (vLLM, llama.cpp/GGUF)",
-    "source_url": "https://arxiv.org/abs/2609.04748",
-    "read_kind": "publication-free",
-    "free_link": null,
-    "paywalled": false,
-    "surfaces": [
-      {
-        "url": "https://arxiv.org/abs/2609.04748",
-        "points": null,
-        "comments": null,
-        "name": "arXiv cs.SE"
-      },
-      {
-        "url": "https://arxiv.org/abs/2609.04748",
-        "points": null,
-        "comments": null,
-        "name": "arXiv cs.DC"
-      }
-    ],
-    "sources_count": 2,
-    "first_seen": "2026-10-14T04:00:00+00:00",
-    "published_at": "2026-12-09T23:23:10.938006+00:00",
-    "curated_at": "2026-12-09T23:23:10.938006+00:00",
-    "model": "claude-opus-4-8"
   }
 ]
