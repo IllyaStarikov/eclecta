@@ -900,54 +900,5 @@
     "published_at": "2026-12-09T07:04:41.807345+00:00",
     "curated_at": "2026-12-09T07:04:41.807345+00:00",
     "model": "claude-opus-4-8"
-  },
-  {
-    "id": 664293,
-    "story_id": "s_5a3493faa11bb178",
-    "title": "Multi-Token Prediction Done Right",
-    "relevance": 6,
-    "score": 3.666,
-    "why": "If you train with multi-token prediction, a one-line change claims lower next-token perplexity and faster speculative decoding at every scale from 167M to 1.2B params, with no added parameters or measurable overhead.",
-    "notes": [
-      "The paper decomposes the standard MTP cross-entropy gradient exactly into two parts: a KL self-distillation term that pulls each MTP head toward the model's own next-token-prediction distribution (which the authors say also helps speculative decoding), and a residual with low signal-to-noise ratio that buries the useful signal and, per the paper, grows more harmful with scale.",
-      "The fix is a 'KL gradient-recovery trick': when two distributions share a linear output head, the KL-divergence gradient can be recovered by combining their cross-entropy gradients via straight-through gradient routing. This avoids vocabulary-sized logit matrices and stays compatible with standard fused cross-entropy kernels, unlike minimizing KL directly.",
-      "Soft-MTP, the resulting method, is described as a one-line code change that reuses existing NTP and MTP cross-entropy computations, adds no parameters, incurs no measurable overhead, and supports both DeepSeek-style and Meta-style MTP.",
-      "Self-reported results (167M to 1.2B params): lower NTP perplexity, faster speculative decoding, and higher zero-shot accuracy at every scale; lower MTP perplexity only from 689M onward; stronger math and code reasoning after fine-tuning at 1.2B.",
-      "The authors claim Soft-MTP matches or exceeds direct KL-divergence minimization on most metrics while avoiding its compute cost; code is released.",
-      "Caveats: all numbers are from the authors' own experiments capped at 1.2B parameters, with no independent replication and no reported comparison against frontier-scale MTP setups."
-    ],
-    "summary": "The paper argues that standard Multi-Token Prediction (MTP) training is hurt by a flaw in its gradient. The authors show the MTP cross-entropy gradient decomposes exactly into a KL self-distillation term (pulling each MTP head toward the model's own next-token distribution) and a low-signal-to-noise residual that interferes with both next-token and multi-token learning, worsening with scale. They propose a KL gradient-recovery trick that recovers the exact KL gradient from combined cross-entropy gradients via straight-through routing, without vocab-sized logit matrices and compatible with fused CE kernels. The resulting method, Soft-MTP, is a one-line change that backpropagates only the KL signal, adds no parameters, has no measurable overhead, and supports both DeepSeek- and Meta-style MTP. Across 167M to 1.2B parameters the authors report lower NTP perplexity, faster speculative decoding, and higher zero-shot accuracy at every scale, lower MTP perplexity from 689M on, and better math/code reasoning after fine-tuning at 1.2B. All results are self-reported at sub-frontier scale; the authors release code and claim Soft-MTP matches or exceeds direct KL minimization at lower compute cost.",
-    "channels": [
-      "ai",
-      "ml-research"
-    ],
-    "category": "ai",
-    "subcategories": [],
-    "state": "confident",
-    "novelty": "decomposes MTP gradient to isolate noisy residual, fixes via gradient-routing trick",
-    "audience": "LLM pretraining researchers/engineers tuning speculative decoding and MTP heads",
-    "source_url": "https://arxiv.org/abs/2610.38331",
-    "read_kind": "publication-free",
-    "free_link": null,
-    "paywalled": false,
-    "surfaces": [
-      {
-        "url": "https://huggingface.co/papers/2610.38331",
-        "points": 19,
-        "comments": null,
-        "name": "Hugging Face Daily Papers"
-      },
-      {
-        "url": "https://news.ycombinator.com/item?id=50362187",
-        "points": 3,
-        "comments": 2,
-        "name": "Hacker News"
-      }
-    ],
-    "sources_count": 2,
-    "first_seen": "2026-10-27T20:00:00.000Z",
-    "published_at": "2026-12-09T06:47:56.239804+00:00",
-    "curated_at": "2026-12-09T06:47:56.239804+00:00",
-    "model": "claude-opus-4-8"
   }
 ]
